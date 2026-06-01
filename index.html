@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEG Marathon — Engineering Design Catalogue</title>
+<style>
+:root{
+  --navy:#0d1b2a;--navy2:#142030;--navy3:#1a3a5c;
+  --blue:#0057a8;--blue2:#0071cc;--blue3:#3a9ee8;
+  --red:#c0392b;--amber:#e67e22;--green:#27ae60;
+  --pale:#b8d4ee;--light:#ddeeff;--bg:#f0f4f9;
+  --white:#fff;--text:#1a2b3c;--border:#ccdcee;
+  --gold:#f0a500;--shadow:0 4px 24px rgba(10,22,40,.16);
+  --r:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* TOP BAR */
+.topbar{background:var(--navy);padding:0 28px;display:flex;align-items:center;gap:14px;height:56px;position:sticky;top:0;z-index:200;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+.logo-weg{font-size:22px;font-weight:900;color:#fff;letter-spacing:3px}
+.logo-weg span{color:var(--blue3)}
+.logo-div{width:1px;height:28px;background:rgba(255,255,255,.18)}
+.logo-mrth{font-size:13px;font-weight:700;color:var(--pale);letter-spacing:2px}
+.topbar-spacer{flex:1}
+.topbar-badge{background:var(--blue);color:#fff;font-size:10px;padding:3px 10px;border-radius:20px;letter-spacing:1px}
+.back-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:var(--pale);font-size:12px;padding:5px 14px;border-radius:20px;cursor:pointer;display:none;transition:.2s}
+.back-btn:hover{background:rgba(255,255,255,.18)}
+.back-btn.visible{display:block}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 55%,#1254a0 100%);padding:46px 28px 38px;position:relative;overflow:hidden}
+.hero::before{content:'WEG';position:absolute;right:-10px;top:-15px;font-size:220px;font-weight:900;color:rgba(255,255,255,.025);pointer-events:none;line-height:1}
+.hero-tag{font-size:10px;color:var(--blue3);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;font-family:'Courier New',monospace}
+.hero h1{font-size:clamp(30px,4.5vw,56px);font-weight:900;color:#fff;line-height:1.05;letter-spacing:1px;margin-bottom:10px}
+.hero h1 em{color:var(--gold);font-style:normal}
+.hero-desc{color:var(--pale);font-size:13.5px;max-width:720px;line-height:1.75;margin-bottom:22px}
+.hero-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(0,87,168,.22);border:1px solid rgba(58,158,232,.28);color:var(--pale);font-size:11px;padding:4px 13px;border-radius:20px;cursor:pointer;transition:.2s;letter-spacing:.4px}
+.chip:hover{background:rgba(0,87,168,.5);color:#fff;transform:translateY(-1px)}
+
+.wrap{max-width:1360px;margin:0 auto;padding:28px 20px 70px}
+
+/* VIEWS */
+.view{display:none}
+.view.active{display:block;animation:fadeIn .22s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* SECTION TITLE */
+.sec-title{font-size:12px;color:var(--blue);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid var(--light);display:flex;align-items:center;gap:8px}
+.sec-title::before{content:'';display:block;width:4px;height:16px;background:var(--gold);border-radius:2px}
+
+/* CARD GRID */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:32px}
+.cat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--r);padding:20px;cursor:pointer;transition:.22s;position:relative;overflow:hidden}
+.cat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--gold));transform:scaleX(0);transition:.3s;transform-origin:left}
+.cat-card:hover{box-shadow:var(--shadow);transform:translateY(-2px)}
+.cat-card:hover::after{transform:scaleX(1)}
+.cat-card-icon{font-size:28px;margin-bottom:9px}
+.cat-card-title{font-size:13.5px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.cat-card-code{font-family:'Courier New',monospace;font-size:10px;color:var(--blue2);background:var(--light);padding:2px 7px;border-radius:3px;display:inline-block;margin-bottom:8px}
+.cat-card-desc{font-size:12px;color:#5a7080;line-height:1.55}
+.cat-card-arrow{position:absolute;top:18px;right:16px;color:var(--blue3);font-size:16px;transition:.2s}
+.cat-card:hover .cat-card-arrow{transform:translateX(3px)}
+
+/* DETAIL HEADER */
+.det-hdr{background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);border-radius:var(--r);padding:26px 30px;margin-bottom:22px;border-left:5px solid var(--gold)}
+.det-hdr-tag{font-family:'Courier New',monospace;font-size:10px;color:var(--blue3);letter-spacing:2.5px;margin-bottom:6px}
+.det-hdr h2{font-size:26px;font-weight:900;color:#fff;letter-spacing:.8px;margin-bottom:6px}
+.det-hdr-sub{color:var(--pale);font-size:13px;line-height:1.6}
+.det-hdr-badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.dbadge{background:rgba(58,158,232,.18);border:1px solid rgba(58,158,232,.3);color:var(--pale);font-size:10px;padding:3px 10px;border-radius:20px;font-family:'Courier New',monospace}
+
+/* TABS */
+.dtabs{display:flex;background:var(--white);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:20px;overflow-x:auto}
+.dtab{padding:10px 18px;font-size:12px;font-weight:600;color:#6a8099;cursor:pointer;white-space:nowrap;border-right:1px solid var(--border);transition:.15s;letter-spacing:.3px;user-select:none}
+.dtab:last-child{border-right:none}
+.dtab:hover{background:var(--light);color:var(--navy)}
+.dtab.active{background:var(--navy);color:#fff}
+.dtab-content{display:none}
+.dtab-content.active{display:block;animation:fadeIn .18s ease}
+
+/* TABLE */
+.tbl-wrap{background:var(--white);border-radius:var(--r);border:1px solid var(--border);overflow:hidden;margin-bottom:18px;box-shadow:0 2px 8px rgba(10,22,40,.06)}
+.tbl-hdr{background:var(--navy);padding:9px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tbl-title{font-family:'Courier New',monospace;font-size:11px;color:var(--pale);letter-spacing:.8px}
+.tbl-filter-wrap{position:relative}
+.tbl-filter{background:var(--navy2);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:5px 8px 5px 26px;color:#fff;font-size:11px;outline:none;min-width:150px;font-family:'Courier New',monospace}
+.tbl-filter:focus{border-color:var(--blue3)}
+.tbl-filter::placeholder{color:#567}
+.tbl-filter-wrap::before{content:'⌕';position:absolute;left:8px;top:50%;transform:translateY(-50%);color:#567;font-size:13px;pointer-events:none}
+.tbl-scroll{overflow-x:auto;max-height:420px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{background:var(--navy2);color:#fff;font-family:'Courier New',monospace;font-size:10.5px;letter-spacing:.5px;padding:10px 12px;text-align:left;white-space:nowrap;position:sticky;top:0;border-right:1px solid var(--navy3)}
+thead th:last-child{border-right:none}
+tbody tr{border-bottom:1px solid #e5eef6;transition:.1s}
+tbody tr:nth-child(even){background:#f5f9fd}
+tbody tr:hover{background:#ddeeff !important}
+tbody tr.hidden-row{display:none}
+td{padding:8px 12px;border-right:1px solid #e8f0f7;vertical-align:middle}
+td:last-child{border-right:none}
+td.m{font-family:'Courier New',monospace;font-size:12px}
+td.b{font-weight:700;color:var(--navy)}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 7px;border-radius:3px;font-family:'Courier New',monospace;font-size:10px;font-weight:600}
+.b-blue{background:#ddeeff;color:#1a5f9e}
+.b-green{background:#d6f5e3;color:#1a6e3a}
+.b-red{background:#fde8e6;color:#9e2318}
+.b-amber{background:#fef3dc;color:#8a5c00}
+.b-gray{background:#efefef;color:#555}
+.b-purple{background:#ede8ff;color:#5b3cb8}
+.b-gold{background:#fff3d0;color:#7a5000}
+
+/* INFO CARDS */
+.info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:13px;margin-bottom:18px}
+.info-card{background:var(--white);border-radius:var(--r);border:1px solid var(--border);padding:17px}
+.info-card-title{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.info-card-title::before{content:'';width:3px;height:14px;background:var(--gold);border-radius:2px;display:block}
+.info-card-body{font-size:12.5px;color:#4a6070;line-height:1.65}
+
+/* CALLOUT BOXES */
+.note{background:#fef9ec;border-left:4px solid var(--amber);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;font-size:12px;color:#7d5a1e;margin-bottom:15px;line-height:1.6}
+.note strong{color:#b7770d}
+.tip{background:#edf7ff;border-left:4px solid var(--blue2);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;font-size:12px;color:#1a4a6b;margin-bottom:15px;line-height:1.6}
+.warn{background:#fff0f0;border-left:4px solid var(--red);border-radius:0 var(--r) var(--r) 0;padding:10px 14px;font-size:12px;color:#7d1e1e;margin-bottom:15px;line-height:1.6}
+.warn strong{color:var(--red)}
+
+/* KV TABLE */
+.kv{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:15px}
+.kv tr{border-bottom:1px solid var(--border)}
+.kv tr:last-child{border-bottom:none}
+.kv tr:nth-child(even){background:#f5f9fd}
+.kv tr:hover{background:#ddeeff}
+.kv td:first-child{font-family:'Courier New',monospace;font-size:11px;font-weight:700;color:var(--blue);padding:8px 12px;width:35%;background:rgba(0,87,168,.05);border-right:2px solid var(--border);white-space:nowrap}
+.kv td:last-child{padding:8px 12px;line-height:1.55}
+
+/* FORMULA BOX */
+.formula-box{background:var(--navy);border-radius:var(--r);padding:14px 18px;margin-bottom:14px;font-family:'Courier New',monospace;font-size:13px;color:var(--blue3);line-height:1.7}
+.formula-box span{color:#fff}
+.formula-box small{color:#567;font-size:11px}
+
+/* BACK LINK */
+.bk{display:inline-flex;align-items:center;gap:6px;color:var(--blue2);font-size:12px;cursor:pointer;margin-bottom:15px;font-weight:600}
+.bk:hover{color:var(--blue)}
+
+/* SCROLL-TO-TOP */
+#stb{position:fixed;bottom:22px;right:22px;background:var(--navy);color:var(--pale);border:1px solid var(--blue);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transition:.3s;font-size:18px;box-shadow:var(--shadow);z-index:100}
+#stb.on{opacity:1;pointer-events:auto}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo-weg">W<span>EG</span></div>
+  <div class="logo-div"></div>
+  <div class="logo-mrth">MARATHON ELECTRIC</div>
+  <div class="topbar-spacer"></div>
+  <button class="back-btn" id="backBtn" onclick="goHome()">← Back to Catalogue</button>
+  <div class="topbar-badge">ENGINEERING REFERENCE</div>
+</div>
+
+<!-- HERO -->
+<div class="hero" id="heroSection">
+  <div class="hero-tag">// WEG Marathon Electric · Mechanical &amp; Electrical Design Engineering Reference · 2024</div>
+  <h1>WEG <em>Marathon</em><br>Motor Engineering Catalogue</h1>
+  <div class="hero-desc">Complete design engineering reference for WEG Marathon Electric AC motors — frame dimensions, enclosures, insulation systems, efficiency classes, winding data, VFD compatibility, testing protocols, and nameplate interpretation. Built for Mechanical &amp; Electrical Design Engineers.</div>
+  <div class="hero-chips">
+    <span class="chip" onclick="openSection('frames')">⚙️ Frame Dimensions</span>
+    <span class="chip" onclick="openSection('product')">📦 Product Lines</span>
+    <span class="chip" onclick="openSection('enclosures')">🔒 Enclosures</span>
+    <span class="chip" onclick="openSection('insulation')">🌡️ Insulation Systems</span>
+    <span class="chip" onclick="openSection('efficiency')">⚡ Efficiency &amp; IE Class</span>
+    <span class="chip" onclick="openSection('vfd')">🔄 VFD &amp; Inverter Duty</span>
+    <span class="chip" onclick="openSection('nameplate')">🏷️ Nameplate Decoder</span>
+    <span class="chip" onclick="openSection('testing')">🔬 Testing &amp; Standards</span>
+    <span class="chip" onclick="openSection('derating')">📊 Derating &amp; Service</span>
+    <span class="chip" onclick="openSection('specapp')">🏭 Special Applications</span>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ═══════════════ HOME ═══════════════ -->
+<div class="view active" id="view-home">
+  <div class="sec-title">WEG Marathon Product Lines</div>
+  <div class="card-grid">
+    <div class="cat-card" onclick="openSection('frames')"><div class="cat-card-icon">⚙️</div><div class="cat-card-code">NEMA MG1 / WEG Std</div><div class="cat-card-title">Frame Dimensions</div><div class="cat-card-desc">Complete T-frame mounting dimensions, shaft data, C-face &amp; P-base flange specs for all WEG Marathon frame sizes 42–5010.</div><span class="cat-card-arrow">›</span></div>
+    <div class="cat-card" onclick="openSection('product')"><div class="cat-card-icon">📦</div><div class="cat-card-code">WEG Marathon Catalogue</div><div class="cat-card-title">Product Line Overview</div><div class="cat-card-desc">BlackMax®, DripProof, WTGRN, WTEFC, Severe Duty, Farm Duty, IEEE 841, Definite Purpose lines with HP ranges &amp; key specs.</div><span class="cat-card-arrow">›</span></div>
+    <div class="cat-card" onclick="openSection('enclosures')"><div class="cat-card-icon">🔒</div><div class="cat-card-code">NEMA MG1-1.25 / WEG</div><div class="cat-card-title">Enclosure Types</div><div class="cat-card-desc">ODP, TEFC, TENV, TEBC, Severe Duty enclosures with IP ratings, WEG-specific coatings, and environment selection guide.</div><span class="cat-card-arrow">›</span></div>
+    <div class="cat-card" onclick="openSection('insulation')"><div class="cat-card-icon">🌡️</div><div class="cat-card-code">WEG InsulaSafe® System</div><div class="cat-card-title">Insulation Systems</div><div class="cat-card-desc">WEG InsulaSafe® Class F/H, vacuum pressure impregnation (VPI), ULTRAMOLD™, thermal classes, and life modelling.</div><span class="cat-card-arrow">›</span></div>
+    <div class="cat-card" onclick="openSection('efficiency')"><div class="cat-card-icon">⚡</div><div class="cat-card-code">NEMA Premium / IE3-IE5</div><div class="cat-card-title">Efficiency Standards</div><div class="cat-card-desc">WEG NEMA Premium® nominal efficiency tables, IE3/IE4/IE5 classes, DOE 2016/EISA compliance, and WEG W22 IE4 data.</div><span class="cat-card-arrow">›</span></div>
+    <div class="cat-card" onclick="openSection('vfd')"><div class="cat-card-icon">🔄</div><div class="cat-card-code">NEMA MG1 Pt 31 / WEG</div><div class="cat-card-title">VFD &amp; Inverter Duty</div><div class="cat-card-desc">WEG inverter-rated motors, Part 31 compliance, bearing protection (EDM), speed range tables, VFD cable guidelines.</div><span class="cat-card-arrow">›</span></div>
+    <div class="cat-card" onclick="openSection('nameplate')"><div class="cat-card-icon">🏷️</div><div class="cat-card-code">WEG Nameplate Standard</div><div class="cat-card-title">Nameplate Decoder</div><div class="cat-card-desc">All WEG Marathon nameplate fields decoded, WEG model number structure, catalog code interpretation for engineers.</div><span class="cat-card-arrow">›</span></div>
+    <div class="cat-card" onclick="openSection('testing')"><div class="cat-card-icon">🔬</div><div class="cat-card-code">IEEE 112-B / ABNT</div><div class="cat-card-title">Testing Standards</div><div class="cat-card-desc">WEG factory test procedures, IEEE 112 Method B, hi-pot, locked-rotor, thermal test, vibration limits, and QA acceptance.</div><span class="cat-card-arrow">›</span></div>
+    <div class="cat-card" onclick="openSection('derating')"><div class="cat-card-icon">📊</div><div class="cat-card-code">MG1-14 / WEG Application</div><div class="cat-card-title">Derating &amp; Service</div><div class="cat-card-desc">Service factor table, altitude &amp; ambient derating, voltage unbalance, duty cycles S1–S8, WEG application guidelines.</div><span class="cat-card-arrow">›</span></div>
+    <div class="cat-card" onclick="openSection('specapp')"><div class="cat-card-icon">🏭</div><div class="cat-card-code">WEG Special Duty</div><div class="cat-card-title">Special Applications</div><div class="cat-card-desc">IEEE 841 Petroleum duty, hazardous location (EXP/DIP), IEEE 1202 flame propagation, pump, compressor, HVAC duty.</div><span class="cat-card-arrow">›</span></div>
+  </div>
+
+  <div class="sec-title">Quick Reference Formulas</div>
+  <div class="info-grid">
+    <div class="info-card"><div class="info-card-title">Synchronous Speed</div><div class="formula-box">Ns = <span>120 × f ÷ P</span><br><small>f = frequency (Hz) · P = number of poles</small><br><span style="color:#567;font-size:11px">60Hz: 2P→3600 · 4P→1800 · 6P→1200 · 8P→900 RPM</span></div></div>
+    <div class="info-card"><div class="info-card-title">Torque Conversion</div><div class="formula-box">T (lb·ft) = <span>HP × 5252 ÷ RPM</span><br>T (N·m) = <span>kW × 9549 ÷ RPM</span><br><small>25HP @ 1750→75 lb·ft = 101.7 N·m</small></div></div>
+    <div class="info-card"><div class="info-card-title">Frame D-Dimension</div><div class="formula-box">D (in) = <span>Frame 1st-2 digits ÷ 4</span><br><small>182T → 18÷4 = 4.5" shaft centreline height</small></div></div>
+    <div class="info-card"><div class="info-card-title">Energy Savings</div><div class="formula-box">Savings = <span>HP × 0.746 × hrs × Load%<br>× (1/η_old − 1/η_new) × $/kWh</span></div></div>
+  </div>
+</div>
+
+<!-- ═══════════════ FRAMES ═══════════════ -->
+<div class="view" id="view-frames">
+  <span class="bk" onclick="goHome()">← Back to Catalogue</span>
+  <div class="det-hdr">
+    <div class="det-hdr-tag">⚙️ NEMA MG 1-11/12 · WEG Standard Frame Data</div>
+    <h2>WEG MARATHON FRAME DIMENSIONS</h2>
+    <div class="det-hdr-sub">Complete T-frame mounting dimensions for WEG Marathon motors — foot, C-face, P-base, and vertical shaft data</div>
+    <div class="det-hdr-badges"><span class="dbadge">NEMA T-Frame Post-1965</span><span class="dbadge">All dims in inches</span><span class="dbadge">WEG Standard</span><span class="dbadge">Cross-ref NEMA MG1</span></div>
+  </div>
+  <div class="dtabs">
+    <div class="dtab active" onclick="switchTab(this,'fr-t0')">Full Frame Table</div>
+    <div class="dtab" onclick="switchTab(this,'fr-t1')">Dimension Guide</div>
+    <div class="dtab" onclick="switchTab(this,'fr-t2')">C-Face / P-Base</div>
+    <div class="dtab" onclick="switchTab(this,'fr-t3')">Frame Suffixes</div>
+  </div>
+
+  <div id="fr-t0" class="dtab-content active">
+    <div class="tip"><strong>WEG Marathon T-frame rule:</strong> First two digits ÷ 4 = D (shaft centreline height, inches). WEG frames conform fully to NEMA MG 1. Always verify shaft diameter and keyway before specifying a coupling.</div>
+    <div class="tbl-wrap">
+      <div class="tbl-hdr">
+        <span class="tbl-title">WEG MARATHON T-FRAME DIMENSIONS — NEMA MG 1 CONFORMING</span>
+        <div class="tbl-filter-wrap"><input class="tbl-filter" placeholder="Filter frame…" oninput="filterTable('frTbl',this.value)"></div>
+      </div>
+      <div class="tbl-scroll">
+        <table id="frTbl">
+          <thead><tr><th>Frame</th><th>D (in)</th><th>D (mm)</th><th>2E (in)</th><th>2F (in)</th><th>BA (in)</th><th>Shaft Ø (in)</th><th>U-Ext (in)</th><th>Key W×H</th><th>Typical HP Range</th><th>Category</th></tr></thead>
+          <tbody>
+            <tr><td class="b m">48</td><td>3.000</td><td>76.2</td><td>2.125</td><td>2.125</td><td>0.750</td><td>0.500</td><td>0.625</td><td>3/16×3/16</td><td>1/3–1 HP</td><td><span class="badge b-amber">Fractional</span></td></tr>
+            <tr><td class="b m">56</td><td>3.500</td><td>88.9</td><td>2.438</td><td>2.438</td><td>0.875</td><td>0.625</td><td>0.750</td><td>3/16×3/16</td><td>1/4–3/4 HP</td><td><span class="badge b-amber">Fractional</span></td></tr>
+            <tr><td class="b m">56H</td><td>3.500</td><td>88.9</td><td>2.438</td><td>2.438</td><td>0.875</td><td>0.750</td><td>0.875</td><td>3/16×3/16</td><td>3/4–1.5 HP</td><td><span class="badge b-amber">Fractional</span></td></tr>
+            <tr><td class="b m">143T</td><td>3.500</td><td>88.9</td><td>2.250</td><td>2.750</td><td>1.000</td><td>0.875</td><td>0.875</td><td>3/16×3/16</td><td>1–2 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">145T</td><td>3.500</td><td>88.9</td><td>2.250</td><td>3.500</td><td>1.000</td><td>0.875</td><td>0.875</td><td>3/16×3/16</td><td>1–3 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">182T</td><td>4.500</td><td>114.3</td><td>2.750</td><td>3.750</td><td>1.250</td><td>1.125</td><td>1.000</td><td>1/4×1/4</td><td>3–5 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">184T</td><td>4.500</td><td>114.3</td><td>2.750</td><td>4.500</td><td>1.250</td><td>1.125</td><td>1.000</td><td>1/4×1/4</td><td>5–7.5 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">213T</td><td>5.250</td><td>133.4</td><td>3.375</td><td>4.000</td><td>1.500</td><td>1.375</td><td>1.125</td><td>5/16×5/16</td><td>7.5–10 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">215T</td><td>5.250</td><td>133.4</td><td>3.375</td><td>5.000</td><td>1.500</td><td>1.375</td><td>1.125</td><td>5/16×5/16</td><td>10–15 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">254T</td><td>6.250</td><td>158.8</td><td>4.000</td><td>5.000</td><td>1.750</td><td>1.625</td><td>1.375</td><td>3/8×3/8</td><td>15–20 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">256T</td><td>6.250</td><td>158.8</td><td>4.000</td><td>6.250</td><td>1.750</td><td>1.625</td><td>1.375</td><td>3/8×3/8</td><td>20–25 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">284T</td><td>7.000</td><td>177.8</td><td>4.500</td><td>5.500</td><td>2.000</td><td>1.875</td><td>1.625</td><td>1/2×1/2</td><td>25–30 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">286T</td><td>7.000</td><td>177.8</td><td>4.500</td><td>6.750</td><td>2.000</td><td>1.875</td><td>1.625</td><td>1/2×1/2</td><td>30–40 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">324T</td><td>8.000</td><td>203.2</td><td>5.000</td><td>6.250</td><td>2.250</td><td>2.125</td><td>1.875</td><td>1/2×1/2</td><td>40–50 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">326T</td><td>8.000</td><td>203.2</td><td>5.000</td><td>7.750</td><td>2.250</td><td>2.125</td><td>1.875</td><td>1/2×1/2</td><td>50–60 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">364T</td><td>9.000</td><td>228.6</td><td>5.625</td><td>7.000</td><td>2.500</td><td>2.375</td><td>2.125</td><td>5/8×5/8</td><td>60–75 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">365T</td><td>9.000</td><td>228.6</td><td>5.625</td><td>8.500</td><td>2.500</td><td>2.375</td><td>2.125</td><td>5/8×5/8</td><td>75–100 HP</td><td><span class="badge b-blue">Integral</span></td></tr>
+            <tr><td class="b m">404T</td><td>10.000</td><td>254.0</td><td>6.250</td><td>8.000</td><td>3.000</td><td>2.875</td><td>2.375</td><td>3/4×3/4</td><td>100–125 HP</td><td><span class="badge b-green">Large</span></td></tr>
+            <tr><td class="b m">405T</td><td>10.000</td><td>254.0</td><td>6.250</td><td>10.000</td><td>3.000</td><td>2.875</td><td>2.375</td><td>3/4×3/4</td><td>125–150 HP</td><td><span class="badge b-green">Large</span></td></tr>
+            <tr><td class="b m">444T</td><td>11.000</td><td>279.4</td><td>7.000</td><td>9.000</td><td>3.500</td><td>3.375</td><td>2.875</td><td>7/8×7/8</td><td>150–200 HP</td><td><span class="badge b-green">Large</span></td></tr>
+            <tr><td class="b m">445T</td><td>11.000</td><td>279.4</td><td>7.000</td><td>11.250</td><td>3.500</td><td>3.375</td><td>2.875</td><td>7/8×7/8</td><td>200–250 HP</td><td><span class="badge b-green">Large</span></td></tr>
+            <tr><td class="b m">504T</td><td>12.500</td><td>317.5</td><td>8.000</td><td>10.500</td><td>4.000</td><td>3.875</td><td>3.375</td><td>1×1</td><td>250–350 HP</td><td><span class="badge b-green">Large</span></td></tr>
+            <tr><td class="b m">505T</td><td>12.500</td><td>317.5</td><td>8.000</td><td>13.250</td><td>4.000</td><td>3.875</td><td>3.375</td><td>1×1</td><td>350–500 HP</td><td><span class="badge b-green">Large</span></td></tr>
+            <tr><td class="b m">5010T</td><td>12.500</td><td>317.5</td><td>8.000</td><td>16.500</td><td>4.000</td><td>3.875</td><td>3.375</td><td>1×1</td><td>400–600 HP</td><td><span class="badge b-green">Large</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="fr-t1" class="dtab-content">
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">D — Shaft Centreline Height</div><div class="info-card-body">Distance from motor mounting foot base to shaft centreline. Critical for coupling alignment with driven equipment. Formula: D = first two frame digits ÷ 4 (inches).</div></div>
+      <div class="info-card"><div class="info-card-title">2E — Mounting Bolt Span (Width)</div><div class="info-card-body">Bolt hole span across motor width. Combined with 2F defines the 4-hole rectangular mounting bolt pattern. Use both to verify against existing base plate before ordering.</div></div>
+      <div class="info-card"><div class="info-card-title">2F — Mounting Bolt Span (Length)</div><div class="info-card-body">Bolt span along motor length. The 4th digit of a 3-digit T-frame encodes this length. Longer 4th digit = longer frame = larger 2F = longer motor body.</div></div>
+      <div class="info-card"><div class="info-card-title">BA — Foot to Bolt Hole</div><div class="info-card-body">Distance from outer foot edge to bolt hole centre. Important for base plate width calculation and wrench access clearance at installation.</div></div>
+      <div class="info-card"><div class="info-card-title">U — Shaft Extension</div><div class="info-card-body">Usable shaft length from bearing cap face. Must exceed coupling hub engagement depth + key engagement length. WEG Marathon provides dual-shaft option on some models.</div></div>
+      <div class="info-card"><div class="info-card-title">Key Dimensions (ANSI B17.1)</div><div class="info-card-body">Standard square keys. Width ≈ shaft diameter ÷ 4. Depth = width ÷ 2 in shaft, ÷ 2 in hub. Tolerance class: loose fit for general industrial. WEG Marathon keys conform to ANSI B17.1.</div></div>
+    </div>
+    <div class="tip"><strong>WEG replacement check sequence:</strong> D ✓ → 2E ✓ → 2F ✓ → Shaft Ø ✓ → U-extension ✓ → Conduit box position ✓ → Rotation direction ✓. All must match for a drop-in replacement.</div>
+  </div>
+
+  <div id="fr-t2" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON C-FACE &amp; P-BASE FLANGE DATA</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Frame</th><th>Type</th><th>AJ Bolt Circle Ø (in)</th><th>AK Pilot Ø (in)</th><th>Tap Size</th><th>Bolt Count</th><th>Typical Mount</th></tr></thead>
+          <tbody>
+            <tr><td class="b m">56C</td><td><span class="badge b-blue">C-Face</span></td><td>2.250</td><td>1.500</td><td>10-32 UNF</td><td>4</td><td>Close-coupled pump / gearbox</td></tr>
+            <tr><td class="b m">143TC–145TC</td><td><span class="badge b-blue">C-Face</span></td><td>3.000</td><td>2.000</td><td>1/4-20 UNC</td><td>4</td><td>Close-coupled pump, blower</td></tr>
+            <tr><td class="b m">182TC–184TC</td><td><span class="badge b-blue">C-Face</span></td><td>3.875</td><td>2.875</td><td>5/16-18 UNC</td><td>4</td><td>Pump, compressor OEM</td></tr>
+            <tr><td class="b m">213TC–215TC</td><td><span class="badge b-blue">C-Face</span></td><td>4.500</td><td>3.500</td><td>3/8-16 UNC</td><td>4</td><td>Pump, fan, conveyor drive</td></tr>
+            <tr><td class="b m">254TC–256TC</td><td><span class="badge b-blue">C-Face</span></td><td>5.875</td><td>4.500</td><td>1/2-13 UNC</td><td>4</td><td>Industrial pump / blower</td></tr>
+            <tr><td class="b m">284TC–286TC</td><td><span class="badge b-blue">C-Face</span></td><td>6.625</td><td>5.000</td><td>1/2-13 UNC</td><td>4</td><td>Heavy pump / compressor</td></tr>
+            <tr><td class="b m">324TC–365TC</td><td><span class="badge b-blue">C-Face</span></td><td>8.500</td><td>6.500</td><td>5/8-11 UNC</td><td>8</td><td>Large pump, mixer, fan</td></tr>
+            <tr><td class="b m">404TC–445TC</td><td><span class="badge b-blue">C-Face</span></td><td>10.500</td><td>8.500</td><td>3/4-10 UNC</td><td>8</td><td>Very large pump / industrial</td></tr>
+            <tr><td class="b m">182P–215P</td><td><span class="badge b-green">P-Base</span></td><td>N/A</td><td>3.500–4.500</td><td>Thru-bolt</td><td>4–8</td><td>Vertical hollow-shaft turbine pump</td></tr>
+            <tr><td class="b m">254P–445P</td><td><span class="badge b-green">P-Base</span></td><td>N/A</td><td>5.000–9.500</td><td>Thru-bolt</td><td>4–8</td><td>Deep-well turbine pump, vertical</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="note"><strong>AK Pilot tolerance (C-face):</strong> ±0.000/−0.002 in. This pilot is the key centring feature for pump alignment. Always verify pilot engagement depth and fit before installation — a loose pilot causes vibration.</div>
+  </div>
+
+  <div id="fr-t3" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON FRAME SUFFIX CODES</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Suffix</th><th>Meaning</th><th>WEG Marathon Application</th></tr></thead>
+          <tbody>
+            <tr><td class="b m">T</td><td>NEMA T-Frame (post-1965)</td><td>Standard. All current WEG Marathon integral HP motors.</td></tr>
+            <tr><td class="b m">TC</td><td>C-Face + Foot Mounted</td><td>Dual mount. Common on WEG BlackMax® and close-coupled pump motors.</td></tr>
+            <tr><td class="b m">C</td><td>C-Face Only (no feet)</td><td>Jet pump, close-coupled OEM applications.</td></tr>
+            <tr><td class="b m">H</td><td>High-Torque Shaft Extension</td><td>Oversized shaft for same frame. WEG 56H used on 1–2 HP farm/HVAC duty.</td></tr>
+            <tr><td class="b m">P</td><td>P-Base (Vertical Hollow Shaft)</td><td>WEG vertical turbine pump motors. Solid or hollow shaft versions.</td></tr>
+            <tr><td class="b m">LP</td><td>Lacquer Protected</td><td>WEG extra corrosion protection on frame and windings. Coastal / chemical.</td></tr>
+            <tr><td class="b m">D</td><td>D-Flange</td><td>Large unpiped flange. No rabbet. Less common. Verify fitment carefully.</td></tr>
+            <tr><td class="b m">Z</td><td>Non-standard base dimensions</td><td>Special WEG order only. Confirm all dims from WEG drawing package.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PRODUCT LINES ═══════════════ -->
+<div class="view" id="view-product">
+  <span class="bk" onclick="goHome()">← Back to Catalogue</span>
+  <div class="det-hdr">
+    <div class="det-hdr-tag">📦 WEG Marathon Electric — Product Portfolio</div>
+    <h2>WEG MARATHON PRODUCT LINES</h2>
+    <div class="det-hdr-sub">Complete portfolio overview — BlackMax®, Severe Duty, Farm Duty, IEEE 841, HVAC, and definite purpose motors</div>
+    <div class="det-hdr-badges"><span class="dbadge">WEG USA Catalogue 2024</span><span class="dbadge">NEMA MG1 Compliant</span><span class="dbadge">UL/CSA Listed</span></div>
+  </div>
+  <div class="dtabs">
+    <div class="dtab active" onclick="switchTab(this,'pd-t0')">General Purpose</div>
+    <div class="dtab" onclick="switchTab(this,'pd-t1')">Severe / Special Duty</div>
+    <div class="dtab" onclick="switchTab(this,'pd-t2')">Definite Purpose</div>
+    <div class="dtab" onclick="switchTab(this,'pd-t3')">WEG W22 Platform</div>
+  </div>
+
+  <div id="pd-t0" class="dtab-content active">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON GENERAL PURPOSE MOTOR LINES</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Product Line</th><th>WEG Part Prefix</th><th>HP Range</th><th>Voltage</th><th>Enclosure</th><th>Efficiency</th><th>Key Feature</th></tr></thead>
+          <tbody>
+            <tr><td class="b">BlackMax® Premium</td><td class="m">EG, E</td><td>1–500 HP</td><td>208–230/460V · 460V</td><td>TEFC / ODP</td><td><span class="badge b-green">NEMA Premium</span></td><td>NEMA Premium® certified. Class F insulation. S.F. 1.15.</td></tr>
+            <tr><td class="b">General Purpose ODP</td><td class="m">GT</td><td>1/3–200 HP</td><td>115/230V · 230/460V</td><td>ODP (IP22)</td><td><span class="badge b-green">NEMA Premium</span></td><td>Indoor clean duty. Low cost. Maximum ventilation.</td></tr>
+            <tr><td class="b">General Purpose TEFC</td><td class="m">GT, GF</td><td>1/3–500 HP</td><td>230/460V · 460V</td><td>TEFC (IP54)</td><td><span class="badge b-green">NEMA Premium</span></td><td>Standard industrial outdoor duty. Cast iron frame ≥143T.</td></tr>
+            <tr><td class="b">Close-Coupled Pump (C-Face)</td><td class="m">GTC, GFC</td><td>1/3–100 HP</td><td>230/460V · 460V</td><td>ODP or TEFC</td><td><span class="badge b-green">NEMA Premium</span></td><td>TC frame. Matched to NEMA C-face pump adapters.</td></tr>
+            <tr><td class="b">Vertical P-Base</td><td class="m">GFP, ETP</td><td>1–250 HP</td><td>230/460V · 460V</td><td>TEFC (IP54)</td><td><span class="badge b-green">NEMA Premium</span></td><td>Vertical hollow-shaft turbine pump. Thrust bearing rated.</td></tr>
+            <tr><td class="b">Definite Purpose (Single Phase)</td><td class="m">GN, GK</td><td>1/6–5 HP</td><td>115V · 115/230V</td><td>ODP / TEFC</td><td><span class="badge b-amber">Standard</span></td><td>HVAC, fan, blower, appliance applications.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="pd-t1" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">SEVERE DUTY &amp; SPECIAL ENVIRONMENT PRODUCT LINES</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Product Line</th><th>Key Standard</th><th>HP Range</th><th>Enclosure</th><th>Features</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Severe Duty TEFC</td><td class="m">IEEE 841 / WEG</td><td>1–500 HP</td><td>TEFC IP55+</td><td>Cast iron. Stainless hardware. Corrosion-resistant paint system. Shaft slinger seals.</td></tr>
+            <tr><td class="b">IEEE 841 Petroleum</td><td class="m">IEEE 841-2009</td><td>1–500 HP</td><td>TEFC IP55</td><td>All IEEE 841 requirements: vibration ≤0.1 in/s, condensation drain, specific bearing life, Class F/B rise.</td></tr>
+            <tr><td class="b">Explosion-Proof (UL Listed)</td><td class="m">NEC Art 500 / UL 1203</td><td>1/3–400 HP</td><td>EXPL IP65</td><td>Class I Div 1 Groups C &amp; D. Cast iron. UL/FM approved. Specific bearing locks.</td></tr>
+            <tr><td class="b">Dust Ignition Proof</td><td class="m">NEC Art 502 / UL</td><td>1/3–200 HP</td><td>DIP IP6X</td><td>Class II Div 1 Groups F &amp; G. Sealed at all openings. Surface temperature rated.</td></tr>
+            <tr><td class="b">Hostile &amp; Severe Duty</td><td class="m">WEG HSD</td><td>1–500 HP</td><td>TEFC IP55</td><td>Epoxy paint. Stainless shaft. Double sealed bearings. Chemical-resistant materials.</td></tr>
+            <tr><td class="b">Washdown Duty (Stainless)</td><td class="m">WEG / USDA/FDA</td><td>1/4–50 HP</td><td>TENV IP65</td><td>304/316 SS enclosure. NSF listed. White epoxy. Smooth surface. No external fan.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="pd-t2" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON DEFINITE PURPOSE &amp; APPLICATION-SPECIFIC LINES</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Product Line</th><th>Application</th><th>HP / kW Range</th><th>Key Spec</th><th>Notable Feature</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Farm Duty</td><td>Agricultural</td><td>1/3–10 HP</td><td>115/230V 1Ø or 230/460V 3Ø</td><td>High starting torque. Manual overload reset. Rugged bearing system.</td></tr>
+            <tr><td class="b">HVAC / Commercial AC</td><td>Fan, Blower, RTU</td><td>1/4–25 HP</td><td>208–230/460V</td><td>Resilient base or belly-band mount. Thermally protected. Quiet operation.</td></tr>
+            <tr><td class="b">Air Compressor Duty</td><td>Piston / reciprocating</td><td>1/3–15 HP</td><td>115/230V · 230/460V</td><td>Design C high starting torque. Manual reset OL. 1.0 SF (compressor-specific).</td></tr>
+            <tr><td class="b">Auger / Grain Duty</td><td>Grain handling</td><td>1–10 HP</td><td>230/460V 3Ø</td><td>High locked-rotor torque. Designed for loaded starts under grain pressure.</td></tr>
+            <tr><td class="b">Pool &amp; Spa (Pool Duty)</td><td>Water pump / circulation</td><td>1/4–2 HP</td><td>115/230V 1Ø</td><td>Corrosion-resistant. NEMA 48/56 frame. UL 1081 listed. Auto-thermal protection.</td></tr>
+            <tr><td class="b">Submersible Pump</td><td>Groundwater / sump</td><td>1/3–5 HP</td><td>115/230V 1Ø · 230/460V 3Ø</td><td>Moisture-proof winding. Thrust bearing rated. 6-inch bore compatible.</td></tr>
+            <tr><td class="b">Inverter/VFD Duty</td><td>Variable speed drive</td><td>1–500 HP</td><td>460V (std) · 208/230/460V</td><td>NEMA MG1 Part 31. Class F ins. TEBC available. EDM shaft grounding provision.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="pd-t3" class="dtab-content">
+    <div class="note"><strong>WEG W22 Platform:</strong> The WEG W22 is WEG's flagship global IE3/IE4 motor platform, manufactured in Brazil and available through WEG Marathon in the USA market. It features advanced copper rotor technology, optimised winding geometry, and IE4 Super Premium efficiency ratings.</div>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">W22 Design Features</div><div class="info-card-body">• Pure copper rotor bars (vs aluminium in standard motors)<br>• Optimised stator lamination geometry<br>• Class F insulation with Class B temperature rise<br>• VPI (Vacuum Pressure Impregnation) winding treatment<br>• Low vibration — ≤0.1 in/sec (2.8 mm/s)</div></div>
+      <div class="info-card"><div class="info-card-title">W22 IE4 Efficiency (Sample)</div><div class="info-card-body">• 1 HP / 4-pole: 87.5%<br>• 5 HP / 4-pole: 91.0%<br>• 10 HP / 4-pole: 93.2%<br>• 25 HP / 4-pole: 94.5%<br>• 50 HP / 4-pole: 95.4%<br>• 100 HP / 4-pole: 96.0%<br>(Tested per IEC 60034-2-1)</div></div>
+      <div class="info-card"><div class="info-card-title">W22 Key Differentiators vs Standard</div><div class="info-card-body">• IE4 class efficiency (vs IE3 minimum for EISA)<br>• Lower harmonic losses at VFD operation<br>• Quieter: ≤60 dB(A) for most sizes<br>• Optional integrated encoder / PTC thermistor<br>• IP55 as standard (vs IP54 typical TEFC)</div></div>
+      <div class="info-card"><div class="info-card-title">W22 Availability (USA via WEG)</div><div class="info-card-body">• 1–800 HP range<br>• Frames: 143T through 5010T<br>• TEFC standard; ODP available to 200 HP<br>• 230/460V · 460V · 575V options<br>• IEEE 841 version available<br>• WEG part code: W22 prefix in catalog</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ENCLOSURES ═══════════════ -->
+<div class="view" id="view-enclosures">
+  <span class="bk" onclick="goHome()">← Back to Catalogue</span>
+  <div class="det-hdr">
+    <div class="det-hdr-tag">🔒 NEMA MG 1-1.25 · WEG Marathon Enclosure Guide</div>
+    <h2>ENCLOSURE TYPES &amp; SELECTION</h2>
+    <div class="det-hdr-sub">WEG Marathon enclosure designations, IP equivalents, paint systems, and environment selection guide for engineers</div>
+    <div class="det-hdr-badges"><span class="dbadge">NEMA MG 1-1.25</span><span class="dbadge">IEC IP Code</span><span class="dbadge">WEG Paint System</span></div>
+  </div>
+  <div class="dtabs">
+    <div class="dtab active" onclick="switchTab(this,'en-t0')">All Enclosures</div>
+    <div class="dtab" onclick="switchTab(this,'en-t1')">WEG Paint &amp; Coatings</div>
+    <div class="dtab" onclick="switchTab(this,'en-t2')">Hazardous Location</div>
+    <div class="dtab" onclick="switchTab(this,'en-t3')">Selection Guide</div>
+  </div>
+
+  <div id="en-t0" class="dtab-content active">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON MOTOR ENCLOSURE TYPES</span><div class="tbl-filter-wrap"><input class="tbl-filter" placeholder="Filter…" oninput="filterTable('enTbl',this.value)"></div></div>
+      <div class="tbl-scroll">
+        <table id="enTbl">
+          <thead><tr><th>Code</th><th>Full Name</th><th>IP ≈</th><th>Environment</th><th>Cooling</th><th>WEG Product Lines</th></tr></thead>
+          <tbody>
+            <tr><td class="b m">ODP</td><td>Open Drip-Proof</td><td>IP22</td><td>Indoor, dry, clean, non-corrosive</td><td>Through-ventilation via shaft fan</td><td>BlackMax® ODP, General Purpose GT series</td></tr>
+            <tr><td class="b m">WPI</td><td>Open Weather-Protected I</td><td>IP23</td><td>Outdoor, partially sheltered</td><td>Through-ventilation, angled screens</td><td>WEG large ODP outdoor motors</td></tr>
+            <tr><td class="b m">TEFC</td><td>Totally Enclosed Fan Cooled</td><td>IP54</td><td>Industrial, outdoor, dusty, wet</td><td>External shaft-mounted fan</td><td>BlackMax® TEFC, GF series, W22 standard</td></tr>
+            <tr><td class="b m">TEFC-IP55</td><td>TEFC Enhanced (W22)</td><td>IP55</td><td>Severe industrial, hosing</td><td>External fan with improved seal</td><td>WEG W22, IEEE 841, Severe Duty</td></tr>
+            <tr><td class="b m">TENV</td><td>Totally Enclosed Non-Ventilated</td><td>IP44</td><td>Washdown, food, pharma, chemical</td><td>Surface convection only</td><td>WEG stainless washdown, TENV line</td></tr>
+            <tr><td class="b m">TEBC</td><td>Totally Enclosed Blower Cooled</td><td>IP54</td><td>VFD variable speed applications</td><td>Separate integral blower motor</td><td>WEG inverter-rated TEBC, VFD duty</td></tr>
+            <tr><td class="b m">TEAO</td><td>Totally Enclosed Air-Over</td><td>IP44</td><td>Cooling tower fans, OEM blowers</td><td>Airstream from driven equipment</td><td>WEG cooling tower / fan duty</td></tr>
+            <tr><td class="b m">TEWAC</td><td>Totally Enclosed Water-to-Air Cooled</td><td>IP54</td><td>Large motors, offshore, chemical</td><td>Internal water/air heat exchanger</td><td>WEG large frame special duty</td></tr>
+            <tr><td class="b m">EXPL</td><td>Explosion-Proof</td><td>IP65</td><td>NEC Class I Div 1 — flammable gases</td><td>Sealed TEFC-style, no openings</td><td>WEG EXP line, UL 1203 listed</td></tr>
+            <tr><td class="b m">DIP</td><td>Dust Ignition Proof</td><td>IP6X</td><td>NEC Class II Div 1 — combustible dust</td><td>Sealed, surface temp controlled</td><td>WEG grain elevator / dust duty</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="en-t1" class="dtab-content">
+    <div class="note"><strong>WEG Marathon paint and coating systems</strong> are a key differentiator for corrosive environments. Always specify the correct paint grade when ordering — not all TEFC motors carry the same coating.</div>
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON PAINT / COATING GRADES</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Paint System</th><th>Description</th><th>Salt Spray (hrs)</th><th>Typical Application</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Standard (Grey)</td><td>Alkyd-based grey enamel. Single coat over primed cast iron.</td><td>120 hrs</td><td>Indoor and protected outdoor. Standard general purpose.</td></tr>
+            <tr><td class="b">WEG Black Epoxy</td><td>2-part epoxy primer + topcoat. Black finish.</td><td>500 hrs</td><td>Severe Duty and IEEE 841 motors. Chemical and petroleum.</td></tr>
+            <tr><td class="b">WEG Chemical Resistant</td><td>Multi-coat epoxy with chemical-resistant topcoat.</td><td>1000+ hrs</td><td>Chemical processing, pulp/paper, wastewater treatment.</td></tr>
+            <tr><td class="b">Stainless Steel (316 SS)</td><td>No paint — full 316 stainless steel enclosure. Electropolished.</td><td>N/A (no corrosion)</td><td>Food, pharma, marine, extreme washdown environments.</td></tr>
+            <tr><td class="b">WEG White Epoxy</td><td>FDA-compliant white epoxy. Smooth external surfaces.</td><td>500 hrs</td><td>Food and beverage processing, USDA accepted environments.</td></tr>
+            <tr><td class="b">WEG Marine Grade</td><td>Anti-corrosion primer + polyurethane topcoat. UV resistant.</td><td>1500+ hrs</td><td>Coastal, offshore, marine environments. Humid tropical.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tip">WEG Severe Duty and IEEE 841 motors also feature <strong>stainless steel hardware</strong> (bolts, conduit box hardware), <strong>shaft slinger seals</strong>, and <strong>double-lipped bearing seals</strong> to prevent moisture/contamination ingress at the shaft.</div>
+  </div>
+
+  <div id="en-t2" class="dtab-content">
+    <div class="warn"><strong>Critical:</strong> Always confirm NEC Class, Division (or Zone), Group, and temperature class (T-code) before specifying a hazardous location motor. Incorrect specification violates NEC and is a life-safety issue.</div>
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON HAZARDOUS LOCATION SELECTION</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>NEC Class</th><th>Division</th><th>Group</th><th>Hazard</th><th>WEG Solution</th><th>Certification</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Class I</td><td>Div 1</td><td>C, D</td><td>Ethylene, propane, gasoline, natural gas</td><td>WEG EXP — Explosion-Proof, Cast Iron</td><td>UL 1203 / FM</td></tr>
+            <tr><td class="b">Class I</td><td>Div 2</td><td>A–D</td><td>Same gases, less frequent exposure</td><td>WEG Severe Duty TEFC acceptable (per NEC)</td><td>UL listed</td></tr>
+            <tr><td class="b">Class II</td><td>Div 1</td><td>F, G</td><td>Coal dust, grain/flour dust</td><td>WEG DIP — Dust Ignition Proof</td><td>UL 1203</td></tr>
+            <tr><td class="b">Class III</td><td>Div 1</td><td>—</td><td>Ignitable fibres (cotton, rayon)</td><td>WEG TEFC — no external sparking</td><td>UL listed</td></tr>
+            <tr><td class="b">Zone 1</td><td>IEC Zone</td><td>IIA/IIB</td><td>European equivalent Class I Div 1</td><td>WEG ATEX / IECEx certified motors</td><td>ATEX II 2G</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="en-t3" class="dtab-content">
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">ODP — When to Use</div><div class="info-card-body"><strong>YES:</strong> Clean, dry, indoor machine rooms, control panels, HVAC equipment rooms.<br><strong>NO:</strong> Outdoor, dusty, humid, food/chemical processing.<br><strong>WEG advantage:</strong> Lowest cost, lightest weight, best thermal performance per dollar.</div></div>
+      <div class="info-card"><div class="info-card-title">TEFC — Default Industrial Choice</div><div class="info-card-body"><strong>YES:</strong> Any industrial outdoor/wet/dusty environment. Choose TEFC if unsure.<br><strong>VFD note:</strong> Standard TEFC fan speed drops with motor — derate below 25 Hz or specify TEBC.<br><strong>WEG TEFC:</strong> Cast iron frame, ≥143T. Aluminium frame for fractional HP.</div></div>
+      <div class="info-card"><div class="info-card-title">IEEE 841 — Petroleum Duty</div><div class="info-card-body"><strong>YES:</strong> Refineries, chemical plants, pump stations — per API RP 686.<br><strong>IEEE 841 requires:</strong> TEFC with drain, vibration ≤0.1 in/s, L10 bearing life ≥100,000 hrs, Class F/B rise, no sleeve bearings ≤500 HP.</div></div>
+      <div class="info-card"><div class="info-card-title">TEBC — VFD Variable Speed</div><div class="info-card-body"><strong>YES:</strong> Any motor running variable speed via VFD, especially below 25 Hz at constant torque loads.<br><strong>WEG TEBC:</strong> Separate 3450 RPM blower provides constant cooling regardless of main shaft speed. Required for 10:1+ speed range.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ INSULATION ═══════════════ -->
+<div class="view" id="view-insulation">
+  <span class="bk" onclick="goHome()">← Back to Catalogue</span>
+  <div class="det-hdr">
+    <div class="det-hdr-tag">🌡️ WEG InsulaSafe® · NEMA MG1 Part 20 · IEC 60085</div>
+    <h2>WEG INSULATION SYSTEMS</h2>
+    <div class="det-hdr-sub">WEG InsulaSafe® system, VPI treatment, thermal class limits, hot-spot allowances, and life modelling for engineers</div>
+    <div class="det-hdr-badges"><span class="dbadge">WEG InsulaSafe®</span><span class="dbadge">ULTRAMOLD™</span><span class="dbadge">VPI Process</span><span class="dbadge">IEEE 117</span></div>
+  </div>
+  <div class="dtabs">
+    <div class="dtab active" onclick="switchTab(this,'ins-t0')">Thermal Class Table</div>
+    <div class="dtab" onclick="switchTab(this,'ins-t1')">WEG InsulaSafe® System</div>
+    <div class="dtab" onclick="switchTab(this,'ins-t2')">VFD Insulation Requirements</div>
+    <div class="dtab" onclick="switchTab(this,'ins-t3')">Thermal Life Model</div>
+  </div>
+
+  <div id="ins-t0" class="dtab-content active">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">INSULATION THERMAL CLASS — NEMA MG1 / IEC 60085 LIMITS</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Class</th><th>Max Winding Temp (°C)</th><th>Std Ambient (°C)</th><th>Allowed Rise (°C)</th><th>Hot-Spot Allow. (°C)</th><th>WEG Application</th><th>Relative Life</th></tr></thead>
+          <tbody>
+            <tr><td class="b m">Class A</td><td>105</td><td>40</td><td>60</td><td>5</td><td>Legacy — not used in new WEG designs</td><td>1×</td></tr>
+            <tr><td class="b m">Class B</td><td>130</td><td>40</td><td>80</td><td>10</td><td>WEG legacy product. Still in some 1Ø motors.</td><td>~2×</td></tr>
+            <tr><td class="b m">Class F</td><td>155</td><td>40</td><td>105</td><td>10</td><td><strong>WEG Marathon standard.</strong> BlackMax®, TEFC, W22. All NEMA Premium motors.</td><td>~8×</td></tr>
+            <tr><td class="b m">Class H</td><td>180</td><td>40</td><td>125</td><td>15</td><td>WEG Severe Duty, EXP motors, petrochemical, high-ambient applications.</td><td>~32×</td></tr>
+            <tr><td class="b m">Class F/B Rise</td><td>155 (max)</td><td>40</td><td>80 (Class B)</td><td>10</td><td><strong>WEG standard spec:</strong> Class F insulation + Class B rise = 25°C thermal safety margin.</td><td>Extended</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tip"><strong>WEG Standard Practice:</strong> All WEG Marathon motors ≥1 HP use Class F insulation with Class B temperature rise (80°C). This 25°C margin extends insulation life and allows service factor operation without insulation degradation.</div>
+  </div>
+
+  <div id="ins-t1" class="dtab-content">
+    <div class="note"><strong>WEG InsulaSafe®</strong> is WEG's proprietary insulation system combining specially formulated polyester-imide wire enamel, Class F slot liners, phase separators, and Class H-rated end-turn insulation, unified by WEG's Vacuum Pressure Impregnation (VPI) process.</div>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">VPI — Vacuum Pressure Impregnation</div><div class="info-card-body">WEG's VPI process impregnates the entire wound stator under full vacuum then applies polyester or epoxy resin under pressure. Eliminates air voids that cause partial discharge. Results in:<br>• Superior moisture resistance<br>• Better thermal conductivity (heat transfer from coil to core)<br>• Reduced vibration loosening of windings<br>• Extended insulation life in humid/chemical environments</div></div>
+      <div class="info-card"><div class="info-card-title">ULTRAMOLD™ Winding Encapsulation</div><div class="info-card-body">WEG ULTRAMOLD™ is a fully encapsulated winding system used in fractional HP and select integral HP lines. The entire winding is cast in a solid thermosetting resin:<br>• IP56+ moisture resistance without TENV enclosure<br>• Superior resistance to vibration and shock<br>• Used in WEG capacitor motors, pump motors, HVAC duty</div></div>
+      <div class="info-card"><div class="info-card-title">Wire Enamel — Magnet Wire Grade</div><div class="info-card-body">WEG standard: Polyester-imide (Class F) enamel. For VFD duty: Polyamide-imide overcoat (Class H wire, higher PDIV — Partial Discharge Inception Voltage).<br><strong>PDIV (VFD motors):</strong> ≥1400 Vpeak per NEMA MG1 Part 31. WEG inverter-duty wire: ≥1600 Vpeak margin.</div></div>
+      <div class="info-card"><div class="info-card-title">Slot Liner &amp; Phase Insulation</div><div class="info-card-body">WEG standard:<br>• Slot liner: Class F polyester film + non-woven glass composite<br>• Phase separators: Class F composite<br>• End-turn ties: Class H glass fibre tape<br>• Wedges: Class F glass/polyester<br>All bonded by VPI resin system into a unified mechanical/thermal structure.</div></div>
+    </div>
+  </div>
+
+  <div id="ins-t2" class="dtab-content">
+    <div class="warn"><strong>Standard motors are NOT automatically inverter duty.</strong> Confirm WEG Part 31 rating or "Inverter Ready" designation before connecting any motor to a VFD.</div>
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG INVERTER DUTY INSULATION REQUIREMENTS — NEMA MG1 PART 31</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Parameter</th><th>NEMA MG1 Part 31 Minimum</th><th>WEG Marathon Spec</th><th>Why It Matters</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Peak Voltage Withstand</td><td>≥1600 V peak</td><td>≥1600 V (tested with 100-ft cable)</td><td>VFDs generate reflected voltage spikes 2–3× DC bus at cable ends</td></tr>
+            <tr><td class="b">Rise Time Withstand</td><td>≤0.1 μsec (100 ns)</td><td>≤0.1 μsec</td><td>Fast switching (IGBT) produces high dV/dt stress on turn insulation</td></tr>
+            <tr><td class="b">Insulation Class</td><td>Class F minimum</td><td>Class F (B rise) standard</td><td>Harmonics increase iron loss → higher winding temperature</td></tr>
+            <tr><td class="b">Bearing Protection</td><td>Recommended ≥286T</td><td>Insulated DE bearing or AEGIS ring supplied ≥286T</td><td>VFD common-mode voltage causes shaft current → bearing fluting/pitting (EDM)</td></tr>
+            <tr><td class="b">Continuous Speed Range</td><td>4:1 constant torque</td><td>4:1 TEFC · 10:1 TEBC/blower cooled</td><td>Fan-cooled motors lose cooling capacity at reduced speed</td></tr>
+            <tr><td class="b">PDIV (Partial Discharge)</td><td>≥1400 Vpeak</td><td>≥1600 Vpeak (WEG spec)</td><td>Partial discharge in air voids erodes turn insulation — VPI eliminates voids</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tip"><strong>WEG Cable Length Guideline:</strong> For cable runs &gt;100 ft to motor, use a load-side reactor or dV/dt filter to limit voltage spikes to &lt;1000 V peak. For cable runs &gt;300 ft, a sine-wave filter is recommended regardless of motor rating.</div>
+  </div>
+
+  <div id="ins-t3" class="dtab-content">
+    <div class="info-card" style="margin-bottom:16px">
+      <div class="info-card-title">Arrhenius Thermal Life Model</div>
+      <div class="formula-box">Life Ratio = <span>e^[E_a/k × (1/T₁ − 1/T₂)]</span><br><small>Simplified rule: every 10°C above rated temp → insulation life HALVED</small></div>
+      <div class="info-card-body">
+        <strong>Practical impact on WEG Class F motors:</strong><br>
+        Running at Class F limit (155°C) = rated life.<br>
+        Running at 165°C (10°C over) = ½ life remaining.<br>
+        Running with Class B rise (105°C winding) = ~8× rated Class B life.<br><br>
+        <strong>WEG Class F/B Rise benefit:</strong> Motor winding runs at 80°C rise + 40°C ambient = 120°C actual, vs 155°C Class F limit — giving 35°C margin and dramatically extended life.
+      </div>
+    </div>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">High Ambient Derating for Insulation</div><div class="info-card-body">Standard rating: 40°C ambient.<br>At 50°C: reduce HP to 88% (or select Class H).<br>At 60°C: reduce HP to 75% (or select Class H).<br>Class H motor at 50°C ambient: no derating required.</div></div>
+      <div class="info-card"><div class="info-card-title">Insulation Resistance Testing</div><div class="info-card-body">IEEE 43 minimum: IR ≥ (rated kV + 1) MΩ at 40°C.<br>WEG new motor typical: &gt;1000 MΩ (1 GΩ).<br>Test at 500V DC (≤600V motor). Polarisation Index (PI) &gt;2.0 indicates healthy winding. PI &lt;1.5 = investigate before energising.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ EFFICIENCY ═══════════════ -->
+<div class="view" id="view-efficiency">
+  <span class="bk" onclick="goHome()">← Back to Catalogue</span>
+  <div class="det-hdr">
+    <div class="det-hdr-tag">⚡ NEMA MG1-12.58 · DOE 10 CFR 431 · IEC 60034-30-1</div>
+    <h2>WEG MARATHON EFFICIENCY STANDARDS</h2>
+    <div class="det-hdr-sub">NEMA Premium® and W22 IE4 nominal efficiency tables, DOE/EISA compliance, IE class cross-reference, and energy savings tools</div>
+    <div class="det-hdr-badges"><span class="dbadge">NEMA Premium®</span><span class="dbadge">IE3 / IE4 Rated</span><span class="dbadge">DOE 2016 Compliant</span><span class="dbadge">IEEE 112-B Tested</span></div>
+  </div>
+  <div class="dtabs">
+    <div class="dtab active" onclick="switchTab(this,'ef-t0')">NEMA Premium Table</div>
+    <div class="dtab" onclick="switchTab(this,'ef-t1')">WEG W22 IE4 Table</div>
+    <div class="dtab" onclick="switchTab(this,'ef-t2')">IE Class Reference</div>
+    <div class="dtab" onclick="switchTab(this,'ef-t3')">Savings Calculator Guide</div>
+  </div>
+
+  <div id="ef-t0" class="dtab-content active">
+    <div class="note"><strong>DOE Mandatory:</strong> All general purpose 3-phase 1–500 HP motors sold in the USA must meet NEMA Premium efficiency minimums under EISA 2007 and DOE 2016. WEG Marathon BlackMax® and GF/GT series are all NEMA Premium certified. Tested per IEEE 112 Method B.</div>
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON NEMA PREMIUM® NOMINAL FULL-LOAD EFFICIENCY — 4-POLE (1800 RPM)</span><div class="tbl-filter-wrap"><input class="tbl-filter" placeholder="Filter HP…" oninput="filterTable('efTbl',this.value)"></div></div>
+      <div class="tbl-scroll">
+        <table id="efTbl">
+          <thead><tr><th>HP</th><th>ODP η% (Nom)</th><th>TEFC η% (Nom)</th><th>IE Class</th><th>EISA Min %</th><th>Full Load Amps (460V approx)</th></tr></thead>
+          <tbody>
+            <tr><td class="b">1</td><td>85.5</td><td>85.5</td><td><span class="badge b-blue">IE3</span></td><td>82.5</td><td>1.5A</td></tr>
+            <tr><td class="b">1.5</td><td>86.5</td><td>86.5</td><td><span class="badge b-blue">IE3</span></td><td>84.0</td><td>2.1A</td></tr>
+            <tr><td class="b">2</td><td>86.5</td><td>86.5</td><td><span class="badge b-blue">IE3</span></td><td>84.0</td><td>2.8A</td></tr>
+            <tr><td class="b">3</td><td>89.5</td><td>89.5</td><td><span class="badge b-blue">IE3</span></td><td>85.5</td><td>4.0A</td></tr>
+            <tr><td class="b">5</td><td>89.5</td><td>89.5</td><td><span class="badge b-blue">IE3</span></td><td>86.5</td><td>6.6A</td></tr>
+            <tr><td class="b">7.5</td><td>91.7</td><td>91.7</td><td><span class="badge b-blue">IE3</span></td><td>88.5</td><td>9.6A</td></tr>
+            <tr><td class="b">10</td><td>91.7</td><td>91.7</td><td><span class="badge b-blue">IE3</span></td><td>89.5</td><td>12.8A</td></tr>
+            <tr><td class="b">15</td><td>93.0</td><td>92.4</td><td><span class="badge b-blue">IE3</span></td><td>90.2</td><td>18.7A</td></tr>
+            <tr><td class="b">20</td><td>93.0</td><td>93.0</td><td><span class="badge b-blue">IE3</span></td><td>91.0</td><td>24.2A</td></tr>
+            <tr><td class="b">25</td><td>93.6</td><td>93.6</td><td><span class="badge b-blue">IE3</span></td><td>91.7</td><td>30.2A</td></tr>
+            <tr><td class="b">30</td><td>94.1</td><td>93.6</td><td><span class="badge b-blue">IE3</span></td><td>92.4</td><td>36.0A</td></tr>
+            <tr><td class="b">40</td><td>94.1</td><td>94.1</td><td><span class="badge b-blue">IE3</span></td><td>93.0</td><td>47.8A</td></tr>
+            <tr><td class="b">50</td><td>94.5</td><td>94.5</td><td><span class="badge b-blue">IE3</span></td><td>93.0</td><td>59.0A</td></tr>
+            <tr><td class="b">75</td><td>95.4</td><td>95.0</td><td><span class="badge b-blue">IE3</span></td><td>94.1</td><td>86.0A</td></tr>
+            <tr><td class="b">100</td><td>95.4</td><td>95.4</td><td><span class="badge b-blue">IE3</span></td><td>94.1</td><td>114.0A</td></tr>
+            <tr><td class="b">150</td><td>95.8</td><td>95.8</td><td><span class="badge b-blue">IE3</span></td><td>94.5</td><td>169.0A</td></tr>
+            <tr><td class="b">200</td><td>96.2</td><td>95.8</td><td><span class="badge b-green">IE3+</span></td><td>95.0</td><td>222.0A</td></tr>
+            <tr><td class="b">250</td><td>96.2</td><td>95.8</td><td><span class="badge b-green">IE3+</span></td><td>95.0</td><td>272.0A</td></tr>
+            <tr><td class="b">350</td><td>96.2</td><td>96.2</td><td><span class="badge b-green">IE3+</span></td><td>95.4</td><td>380.0A</td></tr>
+            <tr><td class="b">500</td><td>96.2</td><td>96.2</td><td><span class="badge b-green">IE3+</span></td><td>95.8</td><td>542.0A</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="ef-t1" class="dtab-content">
+    <div class="tip"><strong>WEG W22 IE4</strong> motors exceed NEMA Premium (IE3) by an additional 1–2% efficiency. Tested per IEC 60034-2-1. Available through WEG USA. Higher cost offset by energy savings typically within 12–24 months for continuously running loads.</div>
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG W22 IE4 SUPER PREMIUM NOMINAL EFFICIENCY — 4-POLE (1800 RPM)</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>HP</th><th>kW</th><th>W22 IE4 η% (TEFC)</th><th>NEMA Premium η% (IE3)</th><th>η Improvement</th><th>Annual kWh Saved (8000 hr/yr, 80% load)</th></tr></thead>
+          <tbody>
+            <tr><td class="b">5</td><td>3.7</td><td>91.7</td><td>89.5</td><td><span class="badge b-green">+2.2%</span></td><td>~280 kWh</td></tr>
+            <tr><td class="b">10</td><td>7.5</td><td>93.9</td><td>91.7</td><td><span class="badge b-green">+2.2%</span></td><td>~510 kWh</td></tr>
+            <tr><td class="b">15</td><td>11.0</td><td>94.5</td><td>92.4</td><td><span class="badge b-green">+2.1%</span></td><td>~720 kWh</td></tr>
+            <tr><td class="b">25</td><td>18.5</td><td>95.0</td><td>93.6</td><td><span class="badge b-green">+1.4%</span></td><td>~980 kWh</td></tr>
+            <tr><td class="b">50</td><td>37.0</td><td>95.8</td><td>94.5</td><td><span class="badge b-green">+1.3%</span></td><td>~1,700 kWh</td></tr>
+            <tr><td class="b">100</td><td>75.0</td><td>96.4</td><td>95.4</td><td><span class="badge b-green">+1.0%</span></td><td>~2,900 kWh</td></tr>
+            <tr><td class="b">200</td><td>150.0</td><td>96.8</td><td>95.8</td><td><span class="badge b-green">+1.0%</span></td><td>~5,500 kWh</td></tr>
+            <tr><td class="b">500</td><td>373.0</td><td>97.2</td><td>96.2</td><td><span class="badge b-green">+1.0%</span></td><td>~13,000 kWh</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="ef-t2" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">IE EFFICIENCY CLASS COMPARISON — IEC 60034-30-1 vs NEMA</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>IEC Class</th><th>Name</th><th>NEMA Equiv.</th><th>USA Legal Status</th><th>WEG Product</th></tr></thead>
+          <tbody>
+            <tr><td class="b m">IE1</td><td>Standard Efficiency</td><td>NEMA Standard</td><td><span class="badge b-red">Banned ≥1HP general purpose</span></td><td>Not offered in USA catalogue</td></tr>
+            <tr><td class="b m">IE2</td><td>High Efficiency</td><td>NEMA Energy Efficient</td><td><span class="badge b-red">Below EISA minimum</span></td><td>WEG export markets only</td></tr>
+            <tr><td class="b m">IE3</td><td>Premium Efficiency</td><td>NEMA Premium®</td><td><span class="badge b-green">USA Federal Minimum (EISA 2007)</span></td><td>WEG BlackMax®, GF/GT, Marathon General Purpose</td></tr>
+            <tr><td class="b m">IE4</td><td>Super Premium</td><td>No NEMA equivalent</td><td><span class="badge b-blue">Voluntary — exceeds EISA</span></td><td>WEG W22 IE4, copper rotor technology</td></tr>
+            <tr><td class="b m">IE5</td><td>Ultra Premium</td><td>No NEMA equivalent</td><td><span class="badge b-gray">Emerging — PM synchronous only</span></td><td>WEG WMagnet PM synchronous motors</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="ef-t3" class="dtab-content">
+    <div class="info-card" style="margin-bottom:15px">
+      <div class="info-card-title">WEG Energy Savings Formula</div>
+      <div class="formula-box">Annual Savings ($) = <span>HP × 0.746 × hrs/yr × Load_fraction<br>× (1/η_old − 1/η_new) × $/kWh</span><br><small>Simple payback (yrs) = premium motor cost ($) ÷ Annual savings ($/yr)</small></div>
+      <div class="info-card-body" style="margin-top:12px">
+        <strong>Example — 50 HP pump, 7000 hr/yr, 85% load, $0.12/kWh, upgrading IE1→WEG NEMA Premium (89%→94.5%):</strong><br>
+        Savings = 50 × 0.746 × 7000 × 0.85 × (1/0.890 − 1/0.945) × 0.12 = <strong>~$1,740/year</strong><br>
+        WEG BlackMax® 50HP premium over standard ≈ $600 → Payback <strong>~4 months</strong>.<br><br>
+        <strong>W22 IE4 upgrade (94.5%→95.8%):</strong> Additional ~$620/yr savings → payback on IE4 premium typically 9–15 months.
+      </div>
+    </div>
+    <div class="tip">Use WEG's online <strong>WEG Motor Scan</strong> app and <strong>WEG Energy Savings Calculator</strong> at weg.net for detailed payback analysis including demand charges and rebate eligibility.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ VFD ═══════════════ -->
+<div class="view" id="view-vfd">
+  <span class="bk" onclick="goHome()">← Back to Catalogue</span>
+  <div class="det-hdr">
+    <div class="det-hdr-tag">🔄 NEMA MG1 Part 31 · WEG Inverter-Rated Motors</div>
+    <h2>VFD &amp; INVERTER DUTY</h2>
+    <div class="det-hdr-sub">WEG inverter-duty motor specs, bearing EDM protection, speed range tables, cable guidelines, and VFD-motor system design rules</div>
+    <div class="det-hdr-badges"><span class="dbadge">NEMA MG1 Part 31</span><span class="dbadge">WEG VFD Selection Guide</span><span class="dbadge">IEEE 1533</span></div>
+  </div>
+  <div class="dtabs">
+    <div class="dtab active" onclick="switchTab(this,'vf-t0')">Part 31 Requirements</div>
+    <div class="dtab" onclick="switchTab(this,'vf-t1')">Speed Range &amp; Torque</div>
+    <div class="dtab" onclick="switchTab(this,'vf-t2')">Bearing EDM Protection</div>
+    <div class="dtab" onclick="switchTab(this,'vf-t3')">Cable &amp; Wiring Rules</div>
+  </div>
+
+  <div id="vf-t0" class="dtab-content active">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">NEMA MG1 PART 31 — WEG INVERTER MOTOR COMPLIANCE TABLE</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Requirement</th><th>NEMA MG1 Part 31</th><th>WEG Marathon Spec</th><th>Design Implication</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Peak Voltage Withstand</td><td>≥1600 Vpeak</td><td>≥1600 Vpeak (100-ft cable test)</td><td>Insulation system must withstand IGBT switching spikes</td></tr>
+            <tr><td class="b">Voltage Rise Time</td><td>Rise time ≤0.1 μs</td><td>≤0.1 μs</td><td>High dV/dt (>1000 V/μs) without Part 31 damages standard motors</td></tr>
+            <tr><td class="b">Insulation Class</td><td>Class F minimum</td><td>Class F with Class B rise (standard)</td><td>Harmonic currents increase total losses by 5–20%</td></tr>
+            <tr><td class="b">Speed Range (CT load)</td><td>4:1 minimum (TEFC)</td><td>4:1 TEFC · 10:1 TEBC</td><td>Fan-cooled motor loses cooling below base speed</td></tr>
+            <tr><td class="b">Bearing Protection</td><td>Recommended ≥286T</td><td>AEGIS ring or insulated bearing ≥286T</td><td>Common-mode voltage causes EDM bearing damage</td></tr>
+            <tr><td class="b">PDIV (turn insulation)</td><td>≥1400 Vpeak</td><td>≥1600 Vpeak (WEG spec)</td><td>VPI eliminates air voids that initiate partial discharge</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="warn"><strong>Key check:</strong> Look for "Inverter Duty" or "Part 31" on the WEG motor nameplate or product specification sheet. WEG BlackMax® TEFC and W22 motors are Part 31 rated as standard. Standard catalogue motors may not be — verify before ordering for VFD applications.</div>
+  </div>
+
+  <div id="vf-t1" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG VFD MOTOR SPEED RANGE — CONSTANT TORQUE LOADS</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>WEG Motor Type</th><th>Min Speed (CT)</th><th>Max Speed</th><th>Speed Ratio</th><th>Cooling Method</th><th>Suitable Load Types</th></tr></thead>
+          <tbody>
+            <tr><td class="b">TEFC — Standard Fan Cooled</td><td>450 RPM (25 Hz, 4P)</td><td>1800 RPM (60 Hz)</td><td>4:1</td><td>Shaft-mounted fan</td><td>Variable torque: fans, pumps, centrifugal</td></tr>
+            <tr><td class="b">TEBC — Blower Cooled</td><td>180 RPM (10 Hz, 4P)</td><td>1800 RPM (60 Hz)</td><td>10:1</td><td>Separate constant blower</td><td>Constant torque: conveyors, mixers, extruders</td></tr>
+            <tr><td class="b">TENV — No Fan</td><td>0 RPM (held position)</td><td>1800 RPM (60 Hz)</td><td>∞:1 (with derating)</td><td>Frame convection only</td><td>Servo, positioning, low-duty cycling</td></tr>
+            <tr><td class="b">W22 TEBC (WEG)</td><td>0–180 RPM (derating req.)</td><td>2100 RPM (70 Hz)</td><td>12:1</td><td>Separate blower + optimised frame</td><td>High-performance variable speed process drives</td></tr>
+            <tr><td class="b">WEG PM Synchronous</td><td>0 RPM full torque</td><td>Per drive rating</td><td>High ratio PM</td><td>TEFC + PM efficiency</td><td>Servo, precise speed, IE4/IE5 efficiency</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tip"><strong>Above 60 Hz (field weakening):</strong> Standard motors can operate above base speed at reduced (constant) power, not constant torque. Centrifugal loads (fans/pumps) only. Verify bearing speed rating and balance grade before running above nameplate RPM.</div>
+  </div>
+
+  <div id="vf-t2" class="dtab-content">
+    <div class="note"><strong>Shaft voltage and bearing EDM (Electrical Discharge Machining)</strong> is the leading cause of premature bearing failure in VFD-driven motors. WEG standard practice is to provide shaft grounding or insulated bearings for frames ≥286T.</div>
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Root Cause — Common-Mode Voltage</div><div class="info-card-body">VFD PWM switching creates common-mode voltage that capacitively couples to motor shaft. When shaft voltage exceeds bearing oil film dielectric strength (~0.5V), current discharges through rolling element bearings — creating microscopic pitting and ultimately fluted raceway wear visible as washboard pattern on bearing races.</div></div>
+      <div class="info-card"><div class="info-card-title">WEG Solution — AEGIS Shaft Ring</div><div class="info-card-body">WEG Marathon provides AEGIS SGR shaft grounding rings on inverter-duty motors ≥286T. The ring provides a low-impedance path for shaft current to ground, bypassing the bearing. <strong>Verify ring contact and grounding at installation.</strong> Replace ring every 5 years per WEG maintenance guidelines.</div></div>
+      <div class="info-card"><div class="info-card-title">Insulated Bearing Option</div><div class="info-card-body">Alternative to shaft ring: insulated non-drive-end (NDE) bearing. Bearing outer race is coated with aluminium oxide (Al₂O₃) — isolates bearing from grounded housing. WEG option for severe VFD environments or where shaft ring is not practical (vertical motors, high humidity).</div></div>
+      <div class="info-card"><div class="info-card-title">WEG Bearing Recommendation — Frame Size</div><div class="info-card-body">• Frames ≤254T: Standard bearings acceptable (low shaft voltage at small frame)<br>• Frames 284T–365T: AEGIS ring recommended<br>• Frames ≥404T: AEGIS ring + insulated NDE bearing<br>• All frames on long cable runs (&gt;200 ft): Add AEGIS ring regardless of frame size</div></div>
+    </div>
+  </div>
+
+  <div id="vf-t3" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG VFD CABLE LENGTH &amp; FILTERING GUIDELINES</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Cable Run Length</th><th>Voltage at Motor (Vpeak approx)</th><th>Risk Level</th><th>WEG Recommendation</th></tr></thead>
+          <tbody>
+            <tr><td class="b">0–50 ft (0–15 m)</td><td>≤800 Vpeak</td><td><span class="badge b-green">Low</span></td><td>Standard Part 31 motor. No filter required.</td></tr>
+            <tr><td class="b">50–150 ft (15–45 m)</td><td>800–1400 Vpeak</td><td><span class="badge b-amber">Moderate</span></td><td>Part 31 motor required. AEGIS ring ≥286T.</td></tr>
+            <tr><td class="b">150–300 ft (45–90 m)</td><td>1200–1800 Vpeak</td><td><span class="badge b-amber">High</span></td><td>Part 31 motor + load-side dV/dt reactor (or WEG AFD filter). AEGIS ring.</td></tr>
+            <tr><td class="b">&gt;300 ft (&gt;90 m)</td><td>&gt;1600 Vpeak possible</td><td><span class="badge b-red">Very High</span></td><td>Part 31 motor + sine-wave output filter mandatory. AEGIS + insulated bearing.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tip"><strong>WEG cable type:</strong> Use shielded VFD-rated cable (e.g. Belden VFD cable, Olflex VFD) with continuous foil/braid shield bonded at both ends to conduit fittings. This reduces common-mode current and radiated EMI. Separate VFD power cable from signal/control cables by ≥12 inches.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ NAMEPLATE ═══════════════ -->
+<div class="view" id="view-nameplate">
+  <span class="bk" onclick="goHome()">← Back to Catalogue</span>
+  <div class="det-hdr">
+    <div class="det-hdr-tag">🏷️ NEMA MG1-10.40 · WEG Marathon Nameplate Standard</div>
+    <h2>WEG MARATHON NAMEPLATE DECODER</h2>
+    <div class="det-hdr-sub">All WEG Marathon nameplate fields, WEG catalog number structure, and complete decoding example for design engineers</div>
+    <div class="det-hdr-badges"><span class="dbadge">MG1-10.40 Required Fields</span><span class="dbadge">WEG Part Number System</span></div>
+  </div>
+  <div class="dtabs">
+    <div class="dtab active" onclick="switchTab(this,'np-t0')">Required Fields</div>
+    <div class="dtab" onclick="switchTab(this,'np-t1')">WEG Part Number</div>
+    <div class="dtab" onclick="switchTab(this,'np-t2')">Decoding Example</div>
+  </div>
+
+  <div id="np-t0" class="dtab-content active">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">NEMA MG1-10.40 REQUIRED NAMEPLATE FIELDS — WEG MARATHON</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Field</th><th>Meaning</th><th>WEG / Typical Values</th><th>Design Use</th></tr></thead>
+          <tbody>
+            <tr><td class="b">HP / kW</td><td>Rated shaft output power</td><td>25 HP / 18.65 kW</td><td>Size driven equipment; motor selection basis</td></tr>
+            <tr><td class="b">VOLTS</td><td>Rated supply voltage(s)</td><td>460V · 230/460V · 208–230/460V · 575V</td><td>Verify match with power supply; winding connection</td></tr>
+            <tr><td class="b">AMPS (FLA)</td><td>Full-load current</td><td>32A at 460V</td><td>Wire sizing (NEC 430) · OL relay setting (115–125% FLA)</td></tr>
+            <tr><td class="b">Hz</td><td>Rated frequency</td><td>60 Hz (USA) · 50/60 Hz (dual)</td><td>Verify supply frequency; 50 Hz → reduced torque on 60 Hz motor</td></tr>
+            <tr><td class="b">RPM</td><td>Full-load speed (nameplate)</td><td>1750 RPM (4-pole, Design B)</td><td>Driven machine speed; gear/belt/coupling ratio calc</td></tr>
+            <tr><td class="b">FRAME</td><td>NEMA frame designation</td><td>254T · 256TC · 365T</td><td>Mounting dimensions; C-face bolt circle; shaft height D</td></tr>
+            <tr><td class="b">ENCL</td><td>Enclosure type</td><td>TEFC · ODP · TENV · EXP</td><td>Environment suitability; IP rating; NEC compliance</td></tr>
+            <tr><td class="b">INS CL</td><td>Insulation thermal class</td><td>F (WEG standard) · H (severe duty)</td><td>Winding life at operating temperature</td></tr>
+            <tr><td class="b">S.F.</td><td>Service factor</td><td>1.15 (standard) · 1.0 (large TEFC/IEEE 841)</td><td>Allowable continuous overload; affects OL relay setting</td></tr>
+            <tr><td class="b">CODE</td><td>Locked-rotor kVA/HP code letter</td><td>G, H, J</td><td>Locked-rotor current calc for NEC 430.52 protection sizing</td></tr>
+            <tr><td class="b">DESIGN</td><td>NEMA Design letter</td><td>A, B (most common), C, D</td><td>Starting torque, LRA, slip characteristics</td></tr>
+            <tr><td class="b">PF</td><td>Power factor at full load</td><td>83–87% (lagging, typical)</td><td>Reactive power / power factor correction calc</td></tr>
+            <tr><td class="b">EFF</td><td>Nominal full-load efficiency</td><td>93.6% (NEMA Premium 25HP)</td><td>Energy calcs; compliance verification; OpEx analysis</td></tr>
+            <tr><td class="b">DUTY</td><td>Duty cycle</td><td>CONT · 30 MIN · 1 HR · S3–S8</td><td>Confirm matches application thermal duty cycle</td></tr>
+            <tr><td class="b">AMB</td><td>Ambient temperature rating</td><td>40°C standard · 50°C/60°C high-amb versions</td><td>Derating requirements if site ambient exceeds</td></tr>
+            <tr><td class="b">BEARINGS (DE/NDE)</td><td>Bearing numbers, drive/non-drive end</td><td>6309ZZ / 6207ZZ</td><td>Maintenance planning; replacement part ordering</td></tr>
+            <tr><td class="b">SERIAL / CAT</td><td>WEG serial number + catalog code</td><td>WEG part number</td><td>Warranty, exact replacement ordering, factory test record retrieval</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="np-t1" class="dtab-content">
+    <div class="note"><strong>WEG Marathon catalog numbers</strong> encode the motor's complete specification. Understanding the structure allows engineers to order correct replacements and verify specs without a full datasheet.</div>
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON CATALOG NUMBER STRUCTURE</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Position</th><th>Codes</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Prefix</td><td class="m">E · EG · EM · EXT</td><td>E = BlackMax® TEFC · EG = BlackMax® ODP · EM = Marathon standard · EXT = Severe Duty</td></tr>
+            <tr><td class="b">HP</td><td class="m">00100 → 1 HP, 02500 → 25 HP, 10000 → 100 HP</td><td>Rated horsepower (×100 in catalog, remove trailing zeros)</td></tr>
+            <tr><td class="b">Poles / Speed</td><td class="m">6 = 6-pole/1200, 4 = 4-pole/1800, 2 = 2-pole/3600</td><td>Number of poles (determines synchronous speed at 60 Hz)</td></tr>
+            <tr><td class="b">Voltage Code</td><td class="m">T = 230/460V · S = 460V · R = 575V · P = 208–230/460V</td><td>Winding voltage rating and connection</td></tr>
+            <tr><td class="b">Frame</td><td class="m">286T · 324TC · 365T etc.</td><td>NEMA T-frame designation including mounting suffix</td></tr>
+            <tr><td class="b">Options / Modifiers</td><td class="m">-HP · -P · -IEEE841 · -VFD · -BRK</td><td>Suffix modifiers: P-base, IEEE 841 rated, VFD/inverter duty, brake motor</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tip">WEG provides a <strong>complete cross-reference tool</strong> at weg.net to find WEG Marathon equivalents for GE, Baldor/ABB, Leeson, US Motors, and Toshiba motors by frame, HP, and voltage.</div>
+  </div>
+
+  <div id="np-t2" class="dtab-content">
+    <div class="info-card" style="margin-bottom:14px">
+      <div class="info-card-title">WEG Marathon Nameplate — Decoded Example</div>
+      <div class="formula-box" style="margin-bottom:12px">
+        WEG Marathon BlackMax® — Nameplate Data:<br>
+        <span>25 HP · 460V · 30.6A · 60Hz · 3Ø · 1770 RPM</span><br>
+        <span>FRAME 256T · ENCL TEFC · INS CL F · S.F. 1.15</span><br>
+        <span>Design B · Code H · EFF 93.6% · PF 87%</span><br>
+        <span>AMB 40°C · DUTY CONT · DE BRG 6310ZZ · NDE BRG 6308ZZ</span>
+      </div>
+      <div class="info-card-body">
+        <strong>25 HP</strong> — rated output shaft power.<br>
+        <strong>460V / 30.6A</strong> — use FLA for NEC 430 wire sizing (min. wire = 125% × 30.6 = 38.3A → #8 AWG minimum). OL relay: set at 115–125% = 35–38A.<br>
+        <strong>1770 RPM</strong> — 4-pole at 60Hz = 30 RPM slip from 1800 synchronous → Design B slip = 1.67%. Use for coupling/belt ratio.<br>
+        <strong>256T Frame</strong> → D = 6.25", 2E = 4.0", 2F = 6.25", shaft Ø = 1.625". Verify vs baseplate.<br>
+        <strong>TEFC</strong> — cast iron, outdoor industrial rated. IP54.<br>
+        <strong>Class F / S.F. 1.15</strong> — Class F insulation with Class B rise. Can run continuously at 28.75 HP.<br>
+        <strong>Code H</strong> — 6.3–7.1 kVA/HP locked-rotor → Starting kVA = 25 × 6.7 (midpoint) = 167.5 kVA → LRA = 167,500 ÷ (√3 × 460) = ~210A. Use for starter/fuse sizing.<br>
+        <strong>EFF 93.6%</strong> — NEMA Premium verified. At 25 HP output, input = 25 × 0.746 ÷ 0.936 = 19.9 kW.<br>
+        <strong>6310ZZ / 6308ZZ</strong> — Deep groove ball bearings. Lubrication interval: per WEG maintenance chart (frame/speed dependent).
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TESTING ═══════════════ -->
+<div class="view" id="view-testing">
+  <span class="bk" onclick="goHome()">← Back to Catalogue</span>
+  <div class="det-hdr">
+    <div class="det-hdr-tag">🔬 IEEE 112-B · NEMA MG1-12 · WEG Factory QA</div>
+    <h2>TESTING STANDARDS &amp; QA</h2>
+    <div class="det-hdr-sub">WEG factory test procedures, IEEE 112 Method B efficiency testing, hi-pot, locked-rotor, vibration, and acceptance criteria</div>
+    <div class="det-hdr-badges"><span class="dbadge">IEEE 112-2017</span><span class="dbadge">NEMA MG1-12</span><span class="dbadge">WEG QA Standard</span><span class="dbadge">IEEE 841 Addl. Tests</span></div>
+  </div>
+  <div class="dtabs">
+    <div class="dtab active" onclick="switchTab(this,'ts-t0')">Factory Tests</div>
+    <div class="dtab" onclick="switchTab(this,'ts-t1')">IEEE 112 Methods</div>
+    <div class="dtab" onclick="switchTab(this,'ts-t2')">Acceptance Criteria</div>
+    <div class="dtab" onclick="switchTab(this,'ts-t3')">Field Testing Guide</div>
+  </div>
+
+  <div id="ts-t0" class="dtab-content active">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON STANDARD FACTORY TESTS</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Test</th><th>Standard</th><th>Procedure</th><th>Acceptance</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Hi-Potential (Hi-Pot)</td><td class="m">NEMA MG1-12.6</td><td>AC voltage = 2×rated + 1000V (min 1500V) for 60 sec, winding to ground</td><td>No breakdown. Pass = standard shipment.</td></tr>
+            <tr><td class="b">Winding Resistance</td><td class="m">IEEE 112</td><td>DC resistance measurement, all phases at ambient temp</td><td>Phase balance ≤1%. Documents baseline for future comparison.</td></tr>
+            <tr><td class="b">No-Load Test</td><td class="m">IEEE 112 / MG1</td><td>Rated voltage, no load — measure no-load current, watts, speed</td><td>Current within ±10% of published value. Used in eff. calculation.</td></tr>
+            <tr><td class="b">Locked-Rotor Test</td><td class="m">MG1-12.37</td><td>Reduced voltage with rotor blocked — measure LRC, LRT, PF at start</td><td>LRC and LRT ≥ nameplate Design letter minimums. Code letter verified.</td></tr>
+            <tr><td class="b">Full-Load (Efficiency)</td><td class="m">IEEE 112-B</td><td>Load to rated HP with dynamometer — measure input power, torque, speed</td><td>Nominal efficiency ≥ NEMA Premium table value. ±1 efficiency band.</td></tr>
+            <tr><td class="b">Temperature Rise</td><td class="m">MG1-12.43</td><td>Run at rated load to thermal equilibrium (≤1°C/hr). Measure ΔR/R</td><td>Rise ≤ insulation class limit. Class B: 80°C max rise.</td></tr>
+            <tr><td class="b">Vibration</td><td class="m">MG1-12.15 / IEEE 841</td><td>Uncoupled, 4-pole 60Hz, accelerometer at bearing caps</td><td>≤0.15 in/sec (MG1) · ≤0.10 in/sec (IEEE 841 Severe Duty)</td></tr>
+            <tr><td class="b">Sound Level (optional)</td><td class="m">NEMA MG1-12.16</td><td>Anechoic chamber or semi-anechoic room. A-weighted dB(A).</td><td>Per NEMA published sound levels by HP/speed. Available on WEG data sheets.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="ts-t1" class="dtab-content active">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">IEEE 112 EFFICIENCY TEST METHODS — WEG USAGE</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Method</th><th>Name</th><th>Accuracy</th><th>WEG Usage</th></tr></thead>
+          <tbody>
+            <tr><td class="b m">A</td><td>Input-Output</td><td>±0.5–1%</td><td>Quick acceptance tests. Not used for NEMA Premium certification.</td></tr>
+            <tr><td class="b m">B</td><td>Input-Output with Segregated Losses</td><td>±0.3–0.5%</td><td><strong>WEG standard for all NEMA Premium certification.</strong> Required by DOE/EISA. Dynamometer + precision analyser.</td></tr>
+            <tr><td class="b m">B1</td><td>Input-Output (assumed stray loss)</td><td>±0.5%</td><td>WEG field service teams use for quick field efficiency checks. Stray loss = 0.5% of input assumed.</td></tr>
+            <tr><td class="b m">E</td><td>Equivalent Circuit</td><td>±1%</td><td>Used by WEG engineering for motor design validation. No dynamometer required.</td></tr>
+            <tr><td class="b m">F</td><td>Equivalent Circuit (derived)</td><td>±1.5%</td><td>Field estimation only. Use IEEE 112-B certificate for compliance documentation.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tip"><strong>For procurement:</strong> Always request the <strong>IEEE 112 Method B test report</strong> from WEG for NEMA Premium motors on critical installations. WEG provides certified test data on request for all BlackMax® motors.</div>
+  </div>
+
+  <div id="ts-t2" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON ACCEPTANCE CRITERIA — NEMA MG1 CONFORMING</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Parameter</th><th>Acceptance Limit</th><th>Standard</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Nominal Efficiency</td><td>≥ NEMA Premium table value for HP/pole/enclosure</td><td>MG1-12.58</td></tr>
+            <tr><td class="b">Full-Load Speed</td><td>Within ±20% of nameplate slip from synchronous speed</td><td>MG1-12.47</td></tr>
+            <tr><td class="b">Locked-Rotor Torque</td><td>≥ nameplate design letter requirement (% of FLT)</td><td>MG1-12.37</td></tr>
+            <tr><td class="b">Breakdown Torque</td><td>≥ nameplate design letter requirement</td><td>MG1-12.38</td></tr>
+            <tr><td class="b">Temperature Rise</td><td>Not to exceed insulation class limit (Class B: 80°C rise max)</td><td>MG1-12.43</td></tr>
+            <tr><td class="b">Hi-Pot</td><td>2× rated V + 1000V for 60 sec — no breakdown</td><td>MG1-12.6</td></tr>
+            <tr><td class="b">Vibration (standard)</td><td>≤0.15 in/sec (3.8 mm/s) uncoupled, all frames</td><td>MG1-12.15</td></tr>
+            <tr><td class="b">Vibration (IEEE 841)</td><td>≤0.10 in/sec (2.54 mm/s) — WEG Severe Duty / IEEE 841</td><td>IEEE 841-2009</td></tr>
+            <tr><td class="b">No-Load Current</td><td>Within ±10% of manufacturer published value</td><td>MG1-12.45</td></tr>
+            <tr><td class="b">Phase Resistance Balance</td><td>Max phase resistance deviation ≤1% of average</td><td>IEEE 112</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="ts-t3" class="dtab-content">
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Field Insulation Resistance Test (IEEE 43)</div><div class="info-card-body"><strong>Before energising (new or returned to service):</strong><br>Test at 500 VDC (for ≤600V motors).<br>Minimum 1-minute IR reading:<br>• New WEG motor: &gt;1000 MΩ typical<br>• Acceptable for operation: &gt;(kV_rated + 1) MΩ = 1.46 MΩ for 460V<br>• Warning level: &lt;100 MΩ — investigate<br>• Danger level: &lt;10 MΩ — do NOT energise</div></div>
+      <div class="info-card"><div class="info-card-title">Polarisation Index (PI)</div><div class="info-card-body">PI = IR at 10 minutes ÷ IR at 1 minute (same test voltage).<br>• PI &gt; 4.0: Excellent insulation<br>• PI 2.0–4.0: Good — acceptable for service<br>• PI 1.5–2.0: Marginal — monitor closely<br>• PI &lt; 1.5: Poor — do not energise, investigate moisture or contamination</div></div>
+      <div class="info-card"><div class="info-card-title">Current Unbalance Test</div><div class="info-card-body">Measure all three phase currents at full load, same operating point.<br>% Unbalance = (Max deviation from avg ÷ Avg) × 100<br>• &lt;1%: Excellent<br>• 1–5%: Acceptable, monitor<br>• &gt;5%: Investigate voltage unbalance, winding fault, or rotor issue immediately</div></div>
+      <div class="info-card"><div class="info-card-title">WEG Bearing Regreasing Schedule</div><div class="info-card-body">Per WEG maintenance manual (TM000002):<br>• Frames ≤215T: Sealed bearings — replace at overhaul, no regreasing<br>• Frames 254T–365T: Regrease every 2000–4000 hrs (speed dependent)<br>• Frames ≥404T: Regrease every 1000–2000 hrs<br>Use WEG-specified polyurea grease (e.g. Polyrex EM). Do NOT mix grease types.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ DERATING ═══════════════ -->
+<div class="view" id="view-derating">
+  <span class="bk" onclick="goHome()">← Back to Catalogue</span>
+  <div class="det-hdr">
+    <div class="det-hdr-tag">📊 NEMA MG1-14 · WEG Application Engineering</div>
+    <h2>DERATING, SERVICE FACTOR &amp; DUTY RATINGS</h2>
+    <div class="det-hdr-sub">WEG service factor data, altitude and ambient derating, voltage unbalance effects, and IEC duty cycle types S1–S8</div>
+    <div class="det-hdr-badges"><span class="dbadge">MG1-14.35</span><span class="dbadge">WEG Derating Guide</span><span class="dbadge">IEC 60034-1 S1–S8</span></div>
+  </div>
+  <div class="dtabs">
+    <div class="dtab active" onclick="switchTab(this,'dr-t0')">Service Factor</div>
+    <div class="dtab" onclick="switchTab(this,'dr-t1')">Altitude &amp; Ambient</div>
+    <div class="dtab" onclick="switchTab(this,'dr-t2')">Voltage Effects</div>
+    <div class="dtab" onclick="switchTab(this,'dr-t3')">Duty Cycles S1–S8</div>
+  </div>
+
+  <div id="dr-t0" class="dtab-content active">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON SERVICE FACTOR — NEMA MG1-14.35</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>HP Range</th><th>ODP S.F.</th><th>TEFC S.F.</th><th>IEEE 841 S.F.</th><th>Engineering Notes</th></tr></thead>
+          <tbody>
+            <tr><td class="b">1/4 – 1/3</td><td>1.40</td><td>1.35</td><td>1.0</td><td>Fractional HP. Large SF for appliance/HVAC overload tolerance.</td></tr>
+            <tr><td class="b">1/2</td><td>1.25</td><td>1.25</td><td>1.0</td><td>Fractional HP standard.</td></tr>
+            <tr><td class="b">3/4 – 1</td><td>1.25</td><td>1.15</td><td>1.0</td><td>Fractional/integral transition.</td></tr>
+            <tr><td class="b">1.5 – 125 HP</td><td>1.15</td><td>1.15</td><td>1.0</td><td>WEG standard integral HP. OL relay setting: 125% FLA (with 1.15 SF per NEC).</td></tr>
+            <tr><td class="b">150 – 500 HP</td><td>1.15</td><td>1.00</td><td>1.0</td><td>Large TEFC: no SF — size motor with ≥10% margin. ODP maintains 1.15.</td></tr>
+            <tr><td class="b">IEEE 841 (any HP)</td><td>1.0</td><td>1.0</td><td>1.0</td><td>IEEE 841 spec: S.F. = 1.0. No continuous overload permitted in petroleum service.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tip"><strong>WEG OL relay setting with S.F. 1.15:</strong> NEC 430.32 allows setting overload relay at 125% × FLA for motors with S.F. ≥1.15. For S.F. 1.0: set at 115% × FLA max. Always use nameplate FLA, never calculated HP-based current.</div>
+  </div>
+
+  <div id="dr-t1" class="dtab-content">
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">Altitude Derating — WEG Standard</div><div class="info-card-body">Standard WEG rating: ≤3300 ft (1000 m) above sea level.<br>Above 3300 ft — reduced air density degrades cooling:<br><br>• 3300–6600 ft: Derate to 90% HP<br>• 6600–9900 ft: Derate to 80% HP<br>• 9900–13200 ft: Derate to 70% HP<br><br><strong>Alternative:</strong> Specify WEG Class H insulation to avoid derating up to 6600 ft.</div></div>
+      <div class="info-card"><div class="info-card-title">Ambient Temperature Derating</div><div class="info-card-body">Standard WEG rating: 40°C ambient.<br><br>• 45°C → 96% HP (no derating for Class F with B rise)<br>• 50°C → 88% HP (or select Class H)<br>• 55°C → 82% HP (or select Class H)<br>• 60°C → 75% HP (select Class H)<br><br><strong>WEG Class H motors</strong> rated for continuous operation at up to 65°C ambient without derating.</div></div>
+      <div class="info-card"><div class="info-card-title">Combined Derating (Altitude + Temp)</div><div class="info-card-body">Apply both corrections multiplicatively:<br><br><strong>Example:</strong> 25 HP motor at 7000 ft elevation + 50°C ambient:<br>• Altitude factor: 0.80 (at 7000 ft)<br>• Temperature factor: 0.88 (at 50°C)<br>• Combined: 25 × 0.80 × 0.88 = <strong>17.6 HP usable</strong><br><br>Select next size up: 20 HP motor not adequate → use 25 HP minimum.</div></div>
+      <div class="info-card"><div class="info-card-title">WEG Design for High Altitude</div><div class="info-card-body">WEG offers motors specifically designed for high-altitude sites (mining, mountain installations):<br>• Class H insulation standard<br>• Optimised fan design for reduced air density<br>• Higher cooling fin density<br>• Available for Andean/Rocky Mountain installations<br>Specify altitude in WEG order engineering notes.</div></div>
+    </div>
+  </div>
+
+  <div id="dr-t2" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">VOLTAGE EFFECTS ON WEG MOTORS — MG1-12.44</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Condition</th><th>Allowed Range</th><th>Current Effect</th><th>Temperature Effect</th><th>WEG Action</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Rated Voltage</td><td>±0%</td><td>Nameplate FLA</td><td>Rated rise</td><td>No action required</td></tr>
+            <tr><td class="b">+10% Overvoltage</td><td>Allowed (MG1)</td><td>Slightly reduced (lower slip)</td><td>+3–5°C (higher iron loss)</td><td>Monitor temperature. Acceptable.</td></tr>
+            <tr><td class="b">−10% Undervoltage</td><td>Allowed (MG1)</td><td>+11% increase (higher slip)</td><td>+12–15°C winding rise</td><td>Derate HP or investigate supply. Verify OL relay operates before motor damage.</td></tr>
+            <tr><td class="b">1% Unbalance</td><td>Acceptable</td><td>Slight unbalance</td><td>+1–2°C</td><td>Monitor. Typical utility variation.</td></tr>
+            <tr><td class="b">3.5% Unbalance</td><td>Derating required</td><td>Up to +25% in worst phase</td><td>+30–40°C on hottest phase</td><td>Derate motor to 75% HP per WEG/NEMA chart.</td></tr>
+            <tr><td class="b">5% Unbalance</td><td>Problematic</td><td>Up to +40% in worst phase</td><td>+50–70°C — insulation damage</td><td>Identify and correct cause. Take motor out of service if &gt;5% sustained.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="formula-box">% Voltage Unbalance = <span>(Max deviation from avg voltage ÷ Avg voltage) × 100</span><br><small>Example: 460V / 455V / 470V → Avg = 461.7V, Max dev = 8.3V → Unbalance = 1.80%</small></div>
+  </div>
+
+  <div id="dr-t3" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">IEC 60034-1 / NEMA DUTY CYCLE TYPES — WEG MOTOR SELECTION</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>IEC / NEMA Code</th><th>Name</th><th>Description</th><th>Equivalent HP Selection Factor</th><th>WEG Application</th></tr></thead>
+          <tbody>
+            <tr><td class="b m">S1 / CONT</td><td>Continuous</td><td>Constant load until thermal steady-state. Indefinite duration.</td><td>1.0 × nameplate HP</td><td>Pumps, fans, compressors, conveyors — majority of WEG installations</td></tr>
+            <tr><td class="b m">S2 / Short-Time</td><td>Fixed Time</td><td>Rated load for specified period (e.g. 30 min), then de-energised until fully cool.</td><td>0.5–0.7 × based on time</td><td>Valve operators, bridge cranes, press platens</td></tr>
+            <tr><td class="b m">S3</td><td>Intermittent Periodic</td><td>Cyclic: %ED = on-time ÷ cycle time × 100. Motor never reaches equilibrium.</td><td>√(%ED) × peak HP</td><td>Elevators, press feeders, stamping presses</td></tr>
+            <tr><td class="b m">S4</td><td>Intermittent + Starting</td><td>S3 + significant starting period each cycle. Starting losses in thermal calc.</td><td>Thermal simulation required</td><td>Frequent-start conveyors, rolling mills</td></tr>
+            <tr><td class="b m">S5</td><td>Intermittent + Braking</td><td>S4 + electrical braking each cycle. Braking losses add thermal load.</td><td>Thermal simulation required</td><td>Machine tools, positioning drives</td></tr>
+            <tr><td class="b m">S6</td><td>Continuous + Intermittent Load</td><td>Motor runs continuously with alternating high/low load levels.</td><td>RMS load method</td><td>Reciprocating compressors, punch presses with flywheel</td></tr>
+            <tr><td class="b m">S8</td><td>Continuous + Speed Changes</td><td>Multi-speed cyclic duty. Different loads at each speed. No rest periods.</td><td>Thermal simulation per speed step</td><td>Multi-speed HVAC fans, machine tool spindles</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tip"><strong>S3 Equivalent HP:</strong> HP_equiv = HP_peak × √(ED/100). Example: 20 HP motor in 25% ED cycle → HP_equiv = 20 × √0.25 = 10 HP. A 10 HP motor is thermally adequate, but verify peak torque is met by the 20 HP rating.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SPECIAL APPLICATIONS ═══════════════ -->
+<div class="view" id="view-specapp">
+  <span class="bk" onclick="goHome()">← Back to Catalogue</span>
+  <div class="det-hdr">
+    <div class="det-hdr-tag">🏭 WEG Severe Duty · IEEE 841 · NEC Hazardous Location</div>
+    <h2>SPECIAL APPLICATION MOTORS</h2>
+    <div class="det-hdr-sub">IEEE 841 petroleum duty, hazardous location, pump and compressor duty, HVAC, and WEG application-specific requirements</div>
+    <div class="det-hdr-badges"><span class="dbadge">IEEE 841-2009</span><span class="dbadge">NEC Art 500–503</span><span class="dbadge">API RP 686</span><span class="dbadge">WEG Spec App Guide</span></div>
+  </div>
+  <div class="dtabs">
+    <div class="dtab active" onclick="switchTab(this,'sa-t0')">IEEE 841 Petroleum</div>
+    <div class="dtab" onclick="switchTab(this,'sa-t1')">Pump Duty</div>
+    <div class="dtab" onclick="switchTab(this,'sa-t2')">Compressor Duty</div>
+    <div class="dtab" onclick="switchTab(this,'sa-t3')">HVAC &amp; Fan Duty</div>
+  </div>
+
+  <div id="sa-t0" class="dtab-content active">
+    <div class="note"><strong>WEG IEEE 841 motors</strong> fully comply with IEEE 841-2009 "IEEE Standard for Petroleum and Chemical Industry — Premium-Efficiency, Severe-Duty, Totally Enclosed Fan-Cooled (TEFC) Squirrel Cage Induction Motors." They exceed standard NEMA requirements in every area.</div>
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">IEEE 841 vs STANDARD NEMA TEFC — WEG COMPLIANCE MATRIX</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Parameter</th><th>Standard NEMA TEFC</th><th>IEEE 841 Requirement</th><th>WEG IEEE 841 Motor</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Vibration Limit</td><td>≤0.15 in/sec</td><td>≤0.10 in/sec (2.54 mm/s)</td><td><span class="badge b-green">≤0.10 in/sec — compliant</span></td></tr>
+            <tr><td class="b">Efficiency</td><td>NEMA Premium</td><td>NEMA Premium minimum</td><td><span class="badge b-green">NEMA Premium — compliant</span></td></tr>
+            <tr><td class="b">Insulation</td><td>Class F with B rise</td><td>Class F with B rise minimum</td><td><span class="badge b-green">Class F / B rise standard</span></td></tr>
+            <tr><td class="b">Service Factor</td><td>1.15</td><td>1.0 (no SF for petroleum)</td><td><span class="badge b-green">S.F. = 1.0</span></td></tr>
+            <tr><td class="b">Condensation Drain</td><td>Optional</td><td>Required — automatic or manual</td><td><span class="badge b-green">Drain plug standard</span></td></tr>
+            <tr><td class="b">Hardware Material</td><td>Carbon steel (standard)</td><td>Stainless steel bolts/hardware</td><td><span class="badge b-green">316 SS all external hardware</span></td></tr>
+            <tr><td class="b">Paint System</td><td>Standard alkyd</td><td>Epoxy primer + topcoat</td><td><span class="badge b-green">WEG epoxy 500+ hr salt spray</span></td></tr>
+            <tr><td class="b">Bearing Life (L10)</td><td>Not specified</td><td>≥100,000 hours (L10)</td><td><span class="badge b-green">≥100,000 hr L10 bearing calc</span></td></tr>
+            <tr><td class="b">Sleeve Bearings</td><td>Allowed ≥250 HP</td><td>No sleeve bearings ≤500 HP</td><td><span class="badge b-green">Rolling element bearings std</span></td></tr>
+            <tr><td class="b">Shaft Slingers</td><td>Optional</td><td>Required at both ends</td><td><span class="badge b-green">Double slingers standard</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="sa-t1" class="dtab-content">
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">WEG Close-Coupled Pump Motors (TC Frame)</div><div class="info-card-body">WEG TC-frame motors use NEMA C-face flange for direct bolt-on to NEMA pump adapters. The AK pilot (±0.001 in tolerance) centres the motor on the pump volute.<br><br><strong>Check for:</strong> Frame match (AJ bolt circle, AK pilot), shaft extension ≥ coupling hub length, rotation direction matches pump requirement, minimum 1.15 SF for pump service.</div></div>
+      <div class="info-card"><div class="info-card-title">Vertical P-Base Turbine Pump (WEG)</div><div class="info-card-body">WEG P-base motors for vertical hollow-shaft turbine pumps. Available solid or hollow shaft.<br><br><strong>Key specs to verify:</strong> Thrust bearing rating (upward + downward) ≥ pump hydraulic thrust at max impeller loading. WEG P-base solid shaft: use non-reverse ratchet. Hollow shaft: coupling at top of motor.</div></div>
+      <div class="info-card"><div class="info-card-title">Pump Duty Electrical Design Notes</div><div class="info-card-body">• Centrifugal pumps = variable torque — Design B motor ideal<br>• Positive displacement pumps = constant torque — Design C or B with 1.15 SF<br>• VFD-driven pumps: use WEG TEBC for constant speed-torque, Part 31 rated<br>• Always size pump motor for worst-case operating point on pump curve (end of curve / low system resistance)</div></div>
+      <div class="info-card"><div class="info-card-title">IEEE 841 for Pump Stations</div><div class="info-card-body">Per API RP 686 and IEEE 841: petroleum pump stations require IEEE 841 motors. WEG provides IEEE 841 certification documentation per IEEEstd 841-2009 clause 4.3 on request for all WEG Severe Duty TEFC motors.</div></div>
+    </div>
+  </div>
+
+  <div id="sa-t2" class="dtab-content">
+    <div class="tbl-wrap">
+      <div class="tbl-hdr"><span class="tbl-title">WEG MARATHON COMPRESSOR DUTY — DESIGN &amp; SELECTION GUIDE</span></div>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>Compressor Type</th><th>NEMA Design</th><th>Starting Torque</th><th>Key WEG Specification</th><th>Enclosure Preference</th></tr></thead>
+          <tbody>
+            <tr><td class="b">Centrifugal Air Compressor</td><td>Design B</td><td>Normal (unloaded start)</td><td>1.15 SF, Class F/B rise, NEMA Premium. VFD option.</td><td>TEFC (ODP if clean indoors)</td></tr>
+            <tr><td class="b">Rotary Screw (direct)</td><td>Design B</td><td>Normal–Moderate</td><td>1.0–1.15 SF. Thermal protection important. VFD compatible.</td><td>TEFC (IEEE 841 for petro)</td></tr>
+            <tr><td class="b">Reciprocating (belt-drive)</td><td>Design C</td><td>High ≥200% FLT</td><td>Design C LRT. S.F. 1.0 (compressor mfr spec). Manual OL reset.</td><td>TEFC or ODP indoor</td></tr>
+            <tr><td class="b">Reciprocating (loaded start)</td><td>Design C or D</td><td>Very High ≥275% FLT</td><td>Design C/D. Manual reset. S.F. 1.0. WEG Compressor Duty line.</td><td>TEFC preferred</td></tr>
+            <tr><td class="b">Refrigerant Hermetic</td><td>Special</td><td>High</td><td>Hermetic-sealed winding. Refrigerant compatible enamel. Class N/R.</td><td>Hermetic (enclosed in system)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="warn"><strong>Reciprocating compressor motors:</strong> Starting under load requires Design C or D motors. Using Design B for a loaded piston compressor start = motor may fail to start, drawing locked-rotor current until thermal trip or damage. Always confirm unloaded vs loaded start condition with compressor manufacturer.</div>
+  </div>
+
+  <div id="sa-t3" class="dtab-content">
+    <div class="info-grid">
+      <div class="info-card"><div class="info-card-title">HVAC Fan &amp; Blower Duty</div><div class="info-card-body">WEG HVAC motors: NEMA 48/56 or 143T–184T frame. Single-phase capacitor-run (PSC) for small HVAC. Three-phase for commercial/industrial.<br><br><strong>Design rules:</strong> Fan law — power varies as cube of speed, torque as square. VFD control offers huge energy savings. At 50% speed → 12.5% power. Use Design B, low slip for efficient fan speed regulation.</div></div>
+      <div class="info-card"><div class="info-card-title">WEG Cooling Tower Fan Motors</div><div class="info-card-body">WEG TEAO (Air-Over) or TEFC for cooling tower service.<br><br><strong>Special requirements:</strong><br>• Moisture and humidity resistant insulation (VPI)<br>• Stainless shaft or epoxy coating for corrosion<br>• Vertical shaft orientation — verify bearing arrangement<br>• Variable speed via VFD common — use Part 31 rated motor</div></div>
+      <div class="info-card"><div class="info-card-title">Energy Recovery — Fan &amp; Pump VFD</div><div class="info-card-body">Fan and pump loads follow the affinity laws. Reducing speed by 20% (to 80%) reduces power to 51.2% (0.8³).<br><br><strong>WEG VFD + NEMA Premium motor combination:</strong> Typical HVAC fan system can achieve 30–50% energy reduction vs. throttling control. WEG CFW line drives + W22 IE4 motors are the WEG preferred combination.</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end wrap -->
+
+<div id="stb" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</div>
+
+<script>
+function openSection(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  document.getElementById('backBtn').classList.add('visible');
+  document.getElementById('heroSection').style.display = 'none';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function goHome() {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-home').classList.add('active');
+  document.getElementById('backBtn').classList.remove('visible');
+  document.getElementById('heroSection').style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function switchTab(clickedTab, targetId) {
+  var tabsContainer = clickedTab.parentElement;
+  tabsContainer.querySelectorAll('.dtab').forEach(t => t.classList.remove('active'));
+  clickedTab.classList.add('active');
+  var viewEl = tabsContainer;
+  while (viewEl && !viewEl.classList.contains('view')) viewEl = viewEl.parentElement;
+  if (!viewEl) return;
+  viewEl.querySelectorAll('.dtab-content').forEach(c => c.classList.remove('active'));
+  var t = document.getElementById(targetId);
+  if (t) t.classList.add('active');
+}
+function filterTable(tableId, query) {
+  var tbl = document.getElementById(tableId);
+  if (!tbl) return;
+  var q = query.toLowerCase().trim();
+  tbl.querySelectorAll('tbody tr').forEach(row => {
+    row.classList.toggle('hidden-row', q.length > 0 && !row.textContent.toLowerCase().includes(q));
+  });
+}
+window.addEventListener('scroll', () => {
+  document.getElementById('stb').classList.toggle('on', window.scrollY > 300);
+});
+</script>
+</body>
+</html>
